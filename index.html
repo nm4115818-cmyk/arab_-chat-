@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شات العرب | غرف دردشة وتعارف مباشر</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Changa:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Tajawal:wght@400;500;700;800&display=swap');
+
+    * {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f3f4f6;
+      color: #1f2937;
+      overflow-x: hidden;
+    }
+
+    body.dark-mode {
+      background-color: #0f172a;
+      color: #f1f5f9;
+    }
+
+    .dark-mode .surface-card {
+      background-color: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+
+    .dark-mode .surface-subtle {
+      background-color: #0f172a;
+      color: #cbd5e1;
+    }
+
+    .dark-mode .chat-bg {
+      background-color: #0b1120;
+    }
+
+    .dark-mode .chat-msg-row:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, #1e0538 0%, #3b0764 45%, #1d1042 100%);
+    }
+
+    .top-bar-gradient {
+      background: linear-gradient(90deg, #8b0000 0%, #b91c1c 50%, #991b1b 100%);
+    }
+
+    .online-banner-gradient {
+      background: linear-gradient(90deg, #001f7a 0%, #0039c6 50%, #001f7a 100%);
+    }
+
+    .chat-watermark {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.06;
+      user-select: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .dark-mode .chat-watermark {
+      opacity: 0.04;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.5);
+      border-radius: 9999px;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.25); }
+    }
+
+    .live-dot {
+      animation: pulse-dot 1.8s infinite ease-in-out;
+    }
+
+    .chat-msg-row {
+      transition: background-color 0.15s ease;
+    }
+
+    .chat-msg-row:hover {
+      background-color: rgba(0, 0, 0, 0.025);
+    }
+
+    /* Avatar Frames */
+    .frame-none { border: 2px solid #cbd5e1; }
+    .frame-neon { border: 2.5px solid #22d3ee; box-shadow: 0 0 10px rgba(34, 211, 238, 0.75); }
+    .frame-gold { border: 2.5px solid #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.8); }
+    .frame-fire { border: 2.5px solid #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.85); }
+    .frame-royal { border: 2.5px solid #a855f7; box-shadow: 0 0 12px rgba(168, 85, 247, 0.85); }
+
+    @keyframes black-cup-aura {
+      0%, 100% { box-shadow: 0 0 8px #000000, 0 0 14px #fbbf24, 0 0 22px rgba(168, 85, 247, 0.7); }
+      50% { box-shadow: 0 0 12px #000000, 0 0 22px #f59e0b, 0 0 28px rgba(239, 68, 68, 0.85); }
+    }
+    .frame-black-cup {
+      border: 3px solid #18181b;
+      outline: 2px solid #fbbf24;
+      animation: black-cup-aura 1.8s infinite ease-in-out;
+    }
+
+    @keyframes cup-pulse {
+      0%, 100% { filter: drop-shadow(0 0 4px #fbbf24) drop-shadow(0 0 8px #000); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 8px #f59e0b) drop-shadow(0 0 14px #a855f7); transform: scale(1.08); }
+    }
+    .glowing-black-cup {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      animation: cup-pulse 1.8s infinite ease-in-out;
+      vertical-align: middle;
+    }
+
+    @keyframes float-up-gift {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      15% { opacity: 1; transform: translateY(-30px) scale(1.15); }
+      85% { opacity: 1; }
+      100% { transform: translateY(-280px) scale(1.4); opacity: 0; }
+    }
+    .gift-particle {
+      position: fixed;
+      bottom: 80px;
+      font-size: 2.2rem;
+      pointer-events: none;
+      z-index: 90;
+      animation: float-up-gift 2.6s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none w-[90%] max-w-sm"></div>
+
+  <!-- Gift Animation Layer -->
+  <div id="gift-overlay" class="fixed inset-0 pointer-events-none z-[90] overflow-hidden"></div>
+
+  <!-- ==================== VIEW 1: LANDING & ROOMS DIRECTORY ==================== -->
+  <div id="directory-view" class="flex-1 flex flex-col">
+    <header class="bg-white dark:bg-slate-900 border-b border-gray-200 px-4 py-2.5 flex items-center justify-between shadow-sm sticky top-0 z-30 surface-card">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-red-600 to-purple-700 flex items-center justify-center text-white font-extrabold text-lg shadow">
+          ش
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold leading-tight flex items-center gap-1.5">
+            <span>شات العرب المباشر</span>
+            <span id="live-status-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">مباشر ⚡</span>
+          </h1>
+          <p class="text-[11px] text-gray-500 dark:text-slate-400">دردشة عربية حقيقية • منشن، كبار وأثرياء، ورتب</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-owner-panel-dir" class="hidden items-center gap-1.5 bg-zinc-950 hover:bg-zinc-800 text-amber-300 border border-amber-400 text-xs font-extrabold px-2.5 py-1.5 rounded-lg transition shadow-sm">
+          <span>👑 لوحة الأونر</span>
+        </button>
+        <button id="btn-open-profile-dir" class="flex items-center gap-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition shadow-sm" title="تظبيط البروفايل">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">تظبيط البروفايل</span>
+        </button>
+        <button id="btn-open-login-header" class="flex items-center gap-1.5 bg-sky-500 hover:bg-sky-600 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg transition shadow-sm">
+          <i data-lucide="user-circle" class="w-4 h-4"></i>
+          <span id="header-user-label">دخول الزوار</span>
+        </button>
+        <button id="btn-toggle-theme-dir" class="p-2 rounded-lg border border-gray-200 hover:bg-gray-100 surface-card" title="تبديل المظهر">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero-gradient text-white px-4 py-6 sm:py-8 relative overflow-hidden">
+      <div class="max-w-4xl mx-auto relative z-10 text-center">
+        <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 px-3 py-1 rounded-full text-xs mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+          <span>متصل الآن: <strong id="hero-online-count">مباشر</strong> • دردشة حقيقية فورية</span>
+        </div>
+        <h2 class="text-xl sm:text-3xl font-extrabold mb-2">أهلاً بك في شات العرب الجيل الجديد</h2>
+        <p class="text-xs sm:text-sm text-purple-200 max-w-xl mx-auto mb-5 leading-relaxed">
+          دردش مباشرة مع أعضاء حقيقيين، صمّم بروفايلك بإطارات وخطوط مخصصة، وتنافس في قائمة الكبار والأثرياء!
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto">
+          <button id="btn-hero-guest" class="flex items-center justify-center gap-2 bg-slate-900/80 hover:bg-slate-900 border border-purple-400/40 text-white py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition shadow">
+            <i data-lucide="user-plus" class="w-4 h-4 text-sky-400"></i>
+            <span>دخول الزوار</span>
+          </button>
+          <button id="btn-hero-account" class="flex items-center justify-center gap-2 bg-purple-700/90 hover:bg-purple-600 border border-purple-400/40 text-white py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition shadow">
+            <i data-lucide="send" class="w-4 h-4 text-purple-200"></i>
+            <span>دخول بحساب</span>
+          </button>
+          <button id="btn-hero-rules" class="flex items-center justify-center gap-2 bg-emerald-700/90 hover:bg-emerald-600 text-white py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition shadow">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>قوانين الشات</span>
+          </button>
+          <button id="btn-hero-vip" class="flex items-center justify-center gap-2 bg-amber-600/90 hover:bg-amber-500 text-white py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition shadow">
+            <i data-lucide="crown" class="w-4 h-4"></i>
+            <span>سُلّم الرتب والـ VIP</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <main class="max-w-5xl w-full mx-auto px-3 sm:px-5 py-5 flex-1">
+      <div class="online-banner-gradient text-white rounded-xl py-3 px-4 flex items-center justify-center gap-2.5 shadow-md mb-4">
+        <i data-lucide="users" class="w-5 h-5 text-sky-300"></i>
+        <span class="font-bold text-sm sm:text-base">الغرف المفتوحة الآن • <span id="total-online-count">متصل</span></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot"></span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 mb-4">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="room-search-input" type="text" placeholder="ابحث عن غرفة (مصر، السعودية، العراق، العامة...)"
+            class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 surface-card" />
+        </div>
+        <div class="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <button data-filter="all" class="room-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white whitespace-nowrap transition">الكل</button>
+          <button data-filter="popular" class="room-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 whitespace-nowrap transition surface-card">الأكثر نشاطاً</button>
+          <button data-filter="countries" class="room-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 whitespace-nowrap transition surface-card">غرف الدول</button>
+        </div>
+      </div>
+
+      <div id="rooms-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </main>
+  </div>
+
+  <!-- ==================== VIEW 2: ACTIVE CHAT ROOM ==================== -->
+  <div id="chat-view" class="hidden flex-col h-screen overflow-hidden">
+    <!-- Top Red Navigation Bar -->
+    <header class="top-bar-gradient text-white px-2 sm:px-3 py-1.5 flex items-center justify-between shadow-md z-30 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+        <button id="btn-room-menu" class="p-1.5 rounded-lg hover:bg-white/15 transition shrink-0" title="القائمة">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+
+        <button id="btn-nav-refresh" class="flex flex-col items-center px-2 py-0.5 rounded hover:bg-white/15 transition shrink-0">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span class="text-[10px]">تحديث</span>
+        </button>
+
+        <button id="btn-nav-rooms-top" class="flex flex-col items-center px-2 py-0.5 rounded hover:bg-white/15 transition shrink-0">
+          <i data-lucide="messages-square" class="w-4 h-4"></i>
+          <span class="text-[10px]">جماعي</span>
+        </button>
+
+        <button id="btn-nav-live" class="flex flex-col items-center px-2 py-0.5 rounded hover:bg-white/15 transition shrink-0 relative">
+          <span class="absolute top-0 right-1 bg-emerald-500 text-[8px] px-1 rounded font-bold">LIVE</span>
+          <i data-lucide="tv" class="w-4 h-4"></i>
+          <span class="text-[10px]">بث</span>
+        </button>
+
+        <button id="btn-nav-vip" class="flex flex-col items-center px-2 py-0.5 rounded hover:bg-white/15 transition shrink-0">
+          <i data-lucide="crown" class="w-4 h-4 text-amber-300"></i>
+          <span class="text-[10px]">الرتب</span>
+        </button>
+
+        <button id="btn-nav-dm" class="flex flex-col items-center px-2 py-0.5 rounded hover:bg-white/15 transition shrink-0 relative">
+          <span id="dm-unread-badge" class="hidden absolute -top-0.5 right-0.5 bg-amber-400 text-slate-900 text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">1</span>
+          <i data-lucide="mail" class="w-4 h-4"></i>
+          <span class="text-[10px]">رسالة</span>
+        </button>
+
+        <button id="btn-nav-notifs" class="flex flex-col items-center px-2 py-0.5 rounded hover:bg-white/15 transition shrink-0 relative">
+          <span id="notif-badge" class="absolute -top-0.5 right-0.5 bg-sky-400 text-slate-900 text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">2</span>
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span class="text-[10px]">إشعار</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0 pr-1">
+        <span id="top-room-name" class="hidden md:inline text-xs font-bold bg-black/25 px-2.5 py-1 rounded-full">غرفة | مصر</span>
+        <button id="btn-my-profile" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 pl-2.5 pr-1 py-0.5 rounded-full transition" title="تظبيط البروفايل">
+          <div id="my-avatar-circle" class="w-7 h-7 rounded-full bg-sky-500 flex items-center justify-center text-xs font-bold overflow-hidden frame-none">ز</div>
+          <div class="text-right leading-tight">
+            <div id="my-username-top" class="text-[11px] font-extrabold max-w-[95px] truncate flex items-center gap-1">زائر</div>
+            <div id="my-rank-top" class="text-[9px] text-amber-300 font-bold">زائر • Lv.1</div>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Notification Ticker Strip -->
+    <div id="live-notif-strip" class="bg-amber-50 dark:bg-slate-900 border-b border-amber-200 dark:border-slate-700 px-3 py-1 flex items-center justify-between text-[11px] shrink-0">
+      <div class="flex items-center gap-2 truncate">
+        <span class="bg-amber-500 text-white px-1.5 py-0.5 rounded font-extrabold text-[10px] shrink-0">🔔 آخر إشعار</span>
+        <span id="latest-notif-text" class="truncate font-bold text-amber-950 dark:text-amber-200">مرحباً بك في شات العرب المباشر!</span>
+      </div>
+      <button id="btn-view-all-notifs-bar" class="text-sky-600 dark:text-sky-400 font-extrabold text-[10px] hover:underline shrink-0">كل الإشعارات</button>
+    </div>
+
+    <!-- Room Dropdown Menu -->
+    <div id="room-dropdown-menu" class="hidden absolute top-12 right-2 w-64 bg-white rounded-xl shadow-2xl border border-gray-200 z-50 overflow-hidden surface-card">
+      <div class="p-3 border-b border-gray-100 flex items-center justify-between bg-gray-50 surface-subtle">
+        <div>
+          <div class="text-[10px] text-gray-500">الغرفة الحالية</div>
+          <div id="dropdown-room-title" class="text-sm font-extrabold">غرفة | مصر</div>
+        </div>
+        <div id="dropdown-room-icon" class="text-2xl">🇪🇬</div>
+      </div>
+      <div class="py-1 text-sm">
+        <button id="menu-owner-panel" class="hidden w-full px-4 py-2.5 flex items-center gap-3 bg-zinc-950 text-amber-300 hover:bg-zinc-900 text-right transition">
+          <span>👑</span>
+          <span class="font-extrabold">لوحة تحكم الأونر</span>
+        </button>
+        <button id="menu-profile-edit" class="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-gray-100 dark:hover:bg-slate-700 text-right transition">
+          <i data-lucide="user-cog" class="w-4 h-4 text-purple-600"></i>
+          <span class="font-semibold">تظبيط البروفايل والخط والإطار</span>
+        </button>
+        <button id="menu-back-rooms" class="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-gray-100 dark:hover:bg-slate-700 text-right transition">
+          <i data-lucide="home" class="w-4 h-4 text-sky-600"></i>
+          <span class="font-semibold">قائمة الرومات</span>
+        </button>
+        <button id="menu-news" class="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-gray-100 dark:hover:bg-slate-700 text-right transition">
+          <i data-lucide="newspaper" class="w-4 h-4 text-emerald-600"></i>
+          <span class="font-semibold">الأخبار والتحديثات</span>
+        </button>
+        <button id="menu-leaderboard" class="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-gray-100 dark:hover:bg-slate-700 text-right transition">
+          <i data-lucide="medal" class="w-4 h-4 text-amber-500"></i>
+          <span class="font-semibold">قائمة التصنيف والرتب</span>
+        </button>
+        <button id="menu-vip" class="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-gray-100 dark:hover:bg-slate-700 text-right transition">
+          <i data-lucide="gem" class="w-4 h-4 text-pink-600"></i>
+          <span class="font-semibold">شراء اشتراك مميز</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Audio / Mic Slots Bar + Fun Strip -->
+    <div class="bg-slate-100 dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 px-2 py-1.5 shrink-0 space-y-1.5">
+      <div class="flex items-center gap-1.5 overflow-x-auto">
+        <button id="btn-toggle-listen" class="bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 shrink-0 transition">
+          <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+          <span id="listen-label">فتح الاستماع</span>
+        </button>
+        <div id="mic-slots-container" class="flex items-center gap-1.5 flex-1"></div>
+      </div>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <button id="btn-owner-panel-strip" class="hidden bg-zinc-950 text-amber-300 border border-amber-400 text-[11px] font-extrabold px-2.5 py-1 rounded-full items-center gap-1 shrink-0 transition shadow-xs">
+          <span>👑 لوحة الأونر</span>
+        </button>
+        <button id="btn-toggle-vip-sidebar" class="md:hidden bg-zinc-900 text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0 transition shadow-xs">
+          <span>👑 الكبار والأثرياء</span>
+        </button>
+        <button id="btn-start-trivia" class="bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0 transition shadow-xs">
+          <span>🎮 مسابقة سريعة</span>
+        </button>
+        <button id="btn-start-confession" class="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0 transition shadow-xs">
+          <span>🔥 سؤال صراحة</span>
+        </button>
+        <button id="btn-open-gifts" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0 transition shadow-xs">
+          <span>🎁 إرسال هدية</span>
+        </button>
+        <button id="btn-open-news-strip" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0 transition shadow-xs">
+          <span>📰 الأخبار</span>
+        </button>
+        <button id="btn-open-ranks" class="bg-slate-800 hover:bg-slate-900 text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0 transition shadow-xs">
+          <span>👑 سُلّم الرتب</span>
+        </button>
+        <button id="btn-clear-chat-admin" class="hidden bg-red-800 hover:bg-red-900 text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0 transition shadow-xs">
+          <span>🧹 مسح الشات</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Workspace: Chat Feed + Left Sidebar -->
+    <div class="flex-1 flex overflow-hidden relative">
+      <div class="relative flex-1 bg-white chat-bg overflow-hidden flex flex-col">
+        <div class="chat-watermark">
+          <div id="watermark-flag" class="text-8xl mb-2">🇪🇬</div>
+          <div id="watermark-title" class="text-4xl sm:text-6xl font-extrabold text-gray-800">أهلاً بكم في شات مصر</div>
+        </div>
+
+        <div id="chat-messages" class="relative z-10 flex-1 overflow-y-auto custom-scroll px-2 sm:px-4 py-2 space-y-1.5"></div>
+
+        <div id="radio-bar" class="hidden relative z-20 bg-slate-900 text-white px-3 py-2 flex items-center justify-between text-xs border-t border-slate-700">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-red-500 live-dot"></span>
+            <span class="font-bold">راديو شات العرب FM — موسيقى هادئة ومباشرة</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-radio-play" class="bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1 rounded font-bold">تشغيل ▶</button>
+            <button id="btn-radio-close" class="p-1 hover:bg-white/10 rounded"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEFT SIDEBAR: قائمة الكبار وقائمة الأثرياء -->
+      <aside id="left-vip-sidebar" class="hidden md:flex flex-col w-60 lg:w-64 bg-gray-50 border-r border-gray-200 dark:border-slate-700 shrink-0 surface-card z-20">
+        <div class="p-2 border-b border-gray-200 dark:border-slate-700 flex items-center justify-between gap-1 bg-white dark:bg-slate-900">
+          <div class="flex gap-1 flex-1">
+            <button id="tab-sidebar-kobar" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-zinc-900 text-amber-300 transition">👑 الكبار</button>
+            <button id="tab-sidebar-athreya" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 transition">💎 الأثرياء</button>
+          </div>
+          <button id="btn-close-left-sidebar" class="md:hidden p-1 hover:bg-gray-200 rounded"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <div id="sidebar-list-content" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-2"></div>
+      </aside>
+    </div>
+
+    <!-- Reply Preview Bar -->
+    <div id="reply-preview-bar" class="hidden bg-gray-100 dark:bg-slate-800 border-t border-gray-200 dark:border-slate-700 px-3 py-1.5 flex items-center justify-between text-xs shrink-0">
+      <div class="flex items-center gap-2 truncate">
+        <i data-lucide="corner-up-left" class="w-4 h-4 text-sky-500 shrink-0"></i>
+        <span class="font-bold text-sky-600">الرد على <span id="reply-target-user"></span>:</span>
+        <span id="reply-target-text" class="text-gray-600 dark:text-slate-300 truncate"></span>
+      </div>
+      <button id="btn-cancel-reply" class="p-1 hover:bg-gray-200 dark:hover:bg-slate-700 rounded">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+
+    <!-- Emoji Picker Popover -->
+    <div id="emoji-picker" class="hidden absolute bottom-24 left-3 bg-white border border-gray-200 rounded-xl shadow-2xl p-2.5 z-40 w-64 surface-card">
+      <div class="text-xs font-bold mb-2 text-gray-500">اختر إيموجي</div>
+      <div id="emoji-grid" class="grid grid-cols-7 gap-1 text-lg"></div>
+    </div>
+
+    <!-- Message Input Bar -->
+    <div class="bg-gray-50 border-t border-gray-200 px-2 sm:px-3 py-2 flex items-center gap-2 shrink-0 surface-card">
+      <button id="btn-emoji-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-slate-700 text-amber-500 transition shrink-0" title="إيموجي">
+        <i data-lucide="smile" class="w-5 h-5"></i>
+      </button>
+
+      <input id="chat-input" type="text" placeholder="اكتب رسالتك أو @منشن لشخص هنا..."
+        class="flex-1 bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-600 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+
+      <button id="btn-voice-note" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300 transition shrink-0" title="رسالة صوتية">
+        <i data-lucide="mic" class="w-5 h-5"></i>
+      </button>
+
+      <button id="btn-send-msg" class="bg-red-600 hover:bg-red-700 text-white p-2.5 rounded-xl transition shadow-sm shrink-0 flex items-center justify-center" title="إرسال">
+        <i data-lucide="send-horizontal" class="w-4 h-4 rotate-180"></i>
+      </button>
+    </div>
+
+    <!-- Bottom Red Toolbar -->
+    <footer class="top-bar-gradient text-white px-2 py-1 flex items-center justify-between text-[10px] shrink-0">
+      <div class="flex items-center gap-1 sm:gap-3">
+        <button id="btn-bottom-online" class="flex flex-col items-center px-2 py-0.5 rounded hover:bg-white/15 transition">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>المتصلين (<span id="room-online-badge">0</span>)</span>
+        </button>
+        <button id="btn-bottom-friends" class="flex flex-col items-center px-2 py-0.5 rounded hover:bg-white/15 transition">
+          <i data-lucide="user-check" class="w-4 h-4"></i>
+          <span>الأصدقاء</span>
+        </button>
+        <button id="btn-bottom-rooms" class="flex flex-col items-center px-2 py-0.5 rounded hover:bg-white/15 transition">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span>الغرف</span>
+        </button>
+        <button id="btn-bottom-register" class="flex flex-col items-center px-2 py-0.5 rounded hover:bg-white/15 transition">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>تسجيل</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1 sm:gap-3">
+        <button id="btn-bottom-sound" class="flex flex-col items-center px-2 py-0.5 rounded hover:bg-white/15 transition">
+          <i data-lucide="volume-2" id="sound-icon" class="w-4 h-4"></i>
+          <span id="sound-label">الأصوات</span>
+        </button>
+        <button id="btn-bottom-settings" class="flex flex-col items-center px-2 py-0.5 rounded hover:bg-white/15 transition">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>الضبط</span>
+        </button>
+        <button id="btn-bottom-radio" class="flex flex-col items-center px-2 py-0.5 rounded hover:bg-white/15 transition">
+          <i data-lucide="radio" class="w-4 h-4"></i>
+          <span>راديو</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Guest / Account Login Modal -->
+  <div id="login-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden surface-card">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+        <div class="flex gap-3">
+          <button id="tab-guest-login" class="text-sm font-extrabold text-sky-600 border-b-2 border-sky-600 pb-1">دخول الزوار</button>
+          <button id="tab-member-login" class="text-sm font-bold text-gray-400 hover:text-gray-600 pb-1">دخول بحساب / الأونر</button>
+        </div>
+        <button id="btn-close-login-modal" class="p-1 hover:bg-gray-100 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="guest-login-form" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold mb-1 text-gray-600 dark:text-slate-300">اسم المستخدم</label>
+          <input id="input-guest-name" type="text" required maxlength="20" placeholder="اكتب اسمك المستعار..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1 text-gray-600 dark:text-slate-300">النوع</label>
+            <select id="input-guest-gender" class="w-full px-3 py-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="ذكر">ذكر</option>
+              <option value="أنثى">أنثى</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1 text-gray-600 dark:text-slate-300">العمر</label>
+            <select id="input-guest-age" class="w-full px-3 py-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="18">18</option>
+              <option value="20" selected>20</option>
+              <option value="22">22</option>
+              <option value="25">25</option>
+              <option value="28">28</option>
+              <option value="30">30</option>
+              <option value="35">35</option>
+              <option value="40+">40+</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition shadow-md">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>حفظ المعلومات والدخول</span>
+        </button>
+      </form>
+
+      <form id="member-login-form" class="hidden p-5 space-y-3.5">
+        <div class="text-[11px] bg-amber-50 dark:bg-slate-800 text-amber-800 dark:text-amber-300 p-2.5 rounded-xl border border-amber-200 dark:border-slate-700">
+          👑 لصاحبة الشات: ادخلي بإيميلك المسجل (<strong dir="ltr">marineosee905@gmail.com</strong>) ليتم تفعيل رتبة الأونر والكأس الأسود تلقائياً.
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1 text-gray-600 dark:text-slate-300">البريد الإلكتروني</label>
+          <input id="input-member-email" type="email" required placeholder="example@gmail.com" dir="ltr"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1 text-gray-600 dark:text-slate-300">الاسم المستعار في الشات</label>
+          <input id="input-member-name" type="text" required placeholder="مثال: صاحبة الشات"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1 text-gray-600 dark:text-slate-300">كلمة المرور</label>
+          <input id="input-member-pass" type="password" required minlength="6" placeholder="6 أحرف على الأقل"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500" />
+        </div>
+        <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition shadow-md">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>دخول / إنشاء حساب</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Profile Customization Modal (NO self-rank picker for normal users!) -->
+  <div id="profile-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden surface-card">
+      <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between">
+        <h3 class="font-extrabold text-base flex items-center gap-2">
+          <span>✨ تظبيط البروفايل والخط</span>
+        </h3>
+        <button id="btn-close-profile-modal" class="p-1 hover:bg-gray-100 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto custom-scroll space-y-4">
+        <!-- Owner Status Banner (visible ONLY if logged in as Owner) -->
+        <div id="owner-status-card" class="hidden rounded-xl p-3 border flex items-center justify-between gap-2 bg-zinc-950 text-white border-amber-400/70 shadow">
+          <div class="flex items-center gap-2.5">
+            <span class="glowing-black-cup">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="#111827" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+              </svg>
+            </span>
+            <div>
+              <div class="text-xs font-extrabold text-amber-300">أنتِ الآن صاحبة الشات (الأونر) 👑</div>
+              <div class="text-[10px] text-gray-300">الكأس الأسود المتوهج مفعّل — إنتي الوحيدة اللي بتحددي رتب الأعضاء!</div>
+            </div>
+          </div>
+          <button id="btn-open-owner-from-prof" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-[11px] shrink-0 transition">
+            لوحة الأونر
+          </button>
+        </div>
+
+        <!-- Live Preview Header -->
+        <div class="flex flex-col items-center text-center bg-gray-50 dark:bg-slate-800 p-4 rounded-2xl border border-gray-200 dark:border-slate-700">
+          <div id="prof-preview-avatar" class="w-20 h-20 rounded-full bg-sky-500 text-white text-3xl font-extrabold flex items-center justify-center overflow-hidden mb-2 frame-none">ز</div>
+          <div id="prof-preview-name" class="font-extrabold text-base flex items-center gap-1.5">زائر</div>
+          <div id="prof-preview-rank" class="text-xs font-bold text-amber-600 mt-0.5">👤 زائر • المستوى 1</div>
+          <div id="prof-preview-msg" class="mt-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700">
+            معاينة شكل وحجم ولون خط رسائلك في الشات ✨
+          </div>
+          <div class="w-full max-w-xs mt-2.5">
+            <div class="flex justify-between text-[10px] text-gray-500 mb-1">
+              <span>نقاط الخبرة (XP)</span>
+              <span id="prof-xp-text">20 / 100</span>
+            </div>
+            <div class="w-full h-2 bg-gray-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div id="prof-xp-bar" class="h-full bg-gradient-to-l from-amber-400 to-purple-600 transition-all" style="width: 20%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1.5">صورة البروفايل</label>
+          <div class="flex items-center gap-2">
+            <label class="flex-1 cursor-pointer bg-sky-50 hover:bg-sky-100 dark:bg-slate-800 border border-dashed border-sky-400 text-sky-700 dark:text-sky-300 rounded-xl py-2.5 px-3 text-xs font-bold text-center transition">
+              📷 ارفع صورة من جهازك
+              <input id="profile-photo-upload" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="btn-remove-photo" type="button" class="px-3 py-2.5 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 rounded-xl text-xs font-bold">إزالة</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">الاسم المستعار</label>
+            <input id="prof-input-name" type="text" maxlength="20" class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">البايو / الحالة</label>
+            <input id="prof-input-bio" type="text" maxlength="60" placeholder="اكتب نبذة عنك..." class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">اسم الخط (نوع الخط)</label>
+            <select id="prof-font-family" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs font-bold">
+              <option value="Cairo">Cairo (القاهرة - افتراضي)</option>
+              <option value="Tajawal">Tajawal (تجول - ناعم)</option>
+              <option value="Amiri">Amiri (أميري - كلاسيكي)</option>
+              <option value="Changa">Changa (تشانجا - عصري)</option>
+              <option value="Readex Pro">Readex Pro (ريدكس)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">حجم الخط</label>
+            <select id="prof-font-size" class="w-full px-2.5 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs font-bold">
+              <option value="12px">صغير (12px)</option>
+              <option value="14px">متوسط (14px)</option>
+              <option value="16px">كبير (16px)</option>
+              <option value="18px">ضخم (18px)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1.5">اختر إطار خاص للأفاتار</label>
+          <div id="frame-options" class="grid grid-cols-3 gap-2 text-xs"></div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1.5">لون الاسم في الشات</label>
+            <div id="color-options" class="flex items-center gap-2 flex-wrap"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1.5">لون خط الرسائل</label>
+            <div id="text-color-options" class="flex items-center gap-2 flex-wrap"></div>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-gray-500 bg-gray-100 dark:bg-slate-800 p-2.5 rounded-xl text-center">
+          🔒 الرتب (مشرف / أدمن / سوبر أدمن) تُمنح فقط من قِبل **صاحبة الشات (الأونر)**.
+        </div>
+
+        <button id="btn-save-profile" class="w-full py-3 bg-gradient-to-r from-sky-500 to-purple-600 hover:opacity-95 text-white rounded-xl font-extrabold text-sm shadow-md transition">
+          حفظ التعديلات
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. OWNER CONTROL PANEL MODAL (Ranks Assignment, Ban, Reports) -->
+  <div id="owner-panel-modal" class="hidden fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden surface-card">
+      <div class="bg-zinc-950 text-amber-300 px-4 py-3.5 flex items-center justify-between border-b border-amber-400/40">
+        <div class="flex items-center gap-2 font-extrabold text-base">
+          <span>👑 لوحة تحكم صاحبة الشات (الأونر)</span>
+        </div>
+        <button id="btn-close-owner-panel" class="p-1 hover:bg-white/10 rounded-lg text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 text-xs font-bold">
+        <button id="tab-owner-ranks" class="flex-1 py-2.5 border-b-2 border-amber-500 text-amber-600">🎖️ توزيع الرتب والحظر</button>
+        <button id="tab-owner-reports" class="flex-1 py-2.5 text-gray-500">🚩 البلاغات الواردة</button>
+      </div>
+
+      <div id="owner-panel-body" class="p-4 overflow-y-auto custom-scroll flex-1 space-y-2.5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Generic Info / Online Users / Friends / Settings / Ranks Modal -->
+  <div id="side-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[82vh] flex flex-col overflow-hidden surface-card">
+      <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+        <h3 id="side-modal-title" class="font-extrabold text-base">المتصلين</h3>
+        <button id="btn-close-side-modal" class="p-1 hover:bg-gray-100 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="side-modal-body" class="p-4 overflow-y-auto custom-scroll flex-1 space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- 5. Full Member Profile & Action Modal -->
+  <div id="user-action-modal" class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden surface-card text-center">
+      <div class="h-16 bg-gradient-to-r from-purple-700 via-red-600 to-amber-500 relative">
+        <button id="uam-btn-close" class="absolute top-2 left-2 bg-black/30 hover:bg-black/50 text-white p-1 rounded-full">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="px-5 pb-5 -mt-9">
+        <div id="uam-avatar" class="w-[72px] h-[72px] rounded-full mx-auto mb-2 flex items-center justify-center text-2xl font-extrabold text-white shadow-lg overflow-hidden bg-sky-500 frame-gold">م</div>
+        <h4 id="uam-name" class="font-extrabold text-lg flex items-center justify-center gap-1">اسم العضو</h4>
+        <p id="uam-meta" class="text-xs text-amber-600 font-bold mb-1">المستوى 12 • عضو</p>
+        <p id="uam-bio" class="text-xs text-gray-500 dark:text-slate-400 italic mb-3">"عضو في شات العرب 🌸"</p>
+
+        <div class="grid grid-cols-3 gap-2 mb-4 bg-gray-50 dark:bg-slate-800 p-2.5 rounded-xl border border-gray-200 dark:border-slate-700 text-xs">
+          <div>
+            <div id="uam-stat-msgs" class="font-extrabold text-sky-600">0</div>
+            <div class="text-[10px] text-gray-500">رسالة</div>
+          </div>
+          <div>
+            <div id="uam-stat-gifts" class="font-extrabold text-pink-600">0</div>
+            <div class="text-[10px] text-gray-500">هدية</div>
+          </div>
+          <div>
+            <div id="uam-stat-coins" class="font-extrabold text-amber-500">500</div>
+            <div class="text-[10px] text-gray-500">نقطة ثراء</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="uam-btn-mention" class="col-span-2 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition shadow-sm">
+            <span>@ منشن في العام</span>
+          </button>
+          <button id="uam-btn-dm" class="py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition">
+            <span>✉️ رسالة خاصة</span>
+          </button>
+          <button id="uam-btn-gift" class="py-2 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition">
+            <span>🎁 إرسال هدية</span>
+          </button>
+          <button id="uam-btn-friend" class="py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition">
+            <span>🤝 إضافة صديق</span>
+          </button>
+          <button id="uam-btn-mute" class="py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition">
+            <span>🔇 كتم العضو</span>
+          </button>
+          <button id="uam-btn-block-dm" class="col-span-2 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition">
+            <span>🚫 إغلاق الخاص على هذا العضو</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Private Message (DM) Modal -->
+  <div id="dm-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md h-[78vh] flex flex-col overflow-hidden surface-card">
+      <div class="top-bar-gradient text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="lock" class="w-4 h-4 text-emerald-300"></i>
+          <div>
+            <div class="text-[11px] text-red-100">الرسائل الخاصة</div>
+            <div id="dm-target-name" class="font-extrabold text-sm">عضو</div>
+          </div>
+        </div>
+        <button id="btn-close-dm" class="p-1 hover:bg-white/15 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="bg-gray-100 dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 px-3 py-2 flex items-center gap-1.5 text-[11px]">
+        <button id="btn-dm-block-user" class="flex-1 py-1.5 px-2 rounded-lg font-bold bg-rose-600 hover:bg-rose-700 text-white transition text-center">
+          🚫 إغلاق الخاص على هذا العضو
+        </button>
+        <button id="btn-dm-close-all" class="flex-1 py-1.5 px-2 rounded-lg font-bold bg-slate-800 hover:bg-slate-900 text-amber-300 transition text-center">
+          🔒 إغلاق الخاص كامل
+        </button>
+        <button id="btn-dm-report" class="py-1.5 px-2.5 rounded-lg font-bold bg-amber-500 hover:bg-amber-600 text-white transition" title="إبلاغ الإدارة">
+          🚩 إبلاغ
+        </button>
+      </div>
+
+      <div id="dm-status-banner" class="hidden bg-rose-50 border-b border-rose-200 text-rose-800 px-3 py-2 text-xs font-bold text-center"></div>
+
+      <div id="dm-messages" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2 bg-gray-50 chat-bg"></div>
+
+      <form id="dm-form" class="p-2.5 border-t border-gray-200 flex gap-2 surface-card">
+        <input id="dm-input" type="text" placeholder="اكتب رسالة خاصة..." class="flex-1 px-3.5 py-2 rounded-full border border-gray-300 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-white dark:bg-slate-900" />
+        <button id="dm-send-btn" type="submit" class="bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-full text-xs font-bold transition">إرسال</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ==================== SUPABASE CONFIG ====================
+    const SUPABASE_URL = 'https://nnmcghearilwbwzowets.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_S9X73FPQ71aytKPIGE9boQ_BCXfpwbL';
+    const OWNER_EMAIL = 'marineosee905@gmail.com';
+
+    let sb = null;
+    try {
+      if (window.supabase && window.supabase.createClient) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) { console.error(e); }
+
+    // ==================== RANKS, FRAMES & DATA ====================
+    const RANKS = [
+      { id: 'guest', name: 'زائر', level: 1, badge: '👤', color: '#64748b', perms: 'دردشة عامة + ردود + ألعاب' },
+      { id: 'member', name: 'عضو', level: 5, badge: '💠', color: '#0284c7', perms: 'تغيير الصورة والخط + رسائل خاصة + أصدقاء' },
+      { id: 'vip', name: 'عضو مميز VIP', level: 15, badge: '⭐', color: '#d97706', perms: 'إطارات ذهبية + هدايا + أولوية المايك' },
+      { id: 'mod', name: 'مشرف', level: 25, badge: '🛡️', color: '#059669', perms: 'كتم المخالفين + إدارة التفاعلات' },
+      { id: 'admin', name: 'أدمن', level: 40, badge: '⚡', color: '#7c3aed', perms: 'إدارة الغرفة + تثبيت المواضيع' },
+      { id: 'super_admin', name: 'سوبر أدمن', level: 60, badge: '🔥', color: '#dc2626', perms: 'مسح الشات + صلاحيات عامة لكل الرومات' },
+      { id: 'owner', name: 'أونر (صاحب الشات)', level: 99, badge: '👑', color: '#18181b', perms: 'الكأس الأسود المتوهج + توزيع الرتب + كل الصلاحيات' }
+    ];
+
+    const FRAMES = [
+      { id: 'frame-none', name: 'عادي' },
+      { id: 'frame-neon', name: 'نيون' },
+      { id: 'frame-gold', name: 'ذهبي' },
+      { id: 'frame-fire', name: 'ناري' },
+      { id: 'frame-royal', name: 'ملكي' },
+      { id: 'frame-black-cup', name: 'كأس أسود متوهج' }
+    ];
+
+    const NAME_COLORS = ['#0ea5e9', '#9333ea', '#e11d48', '#059669', '#d97706', '#dc2626', '#18181b'];
+    const TEXT_COLORS = ['#1f2937', '#0284c7', '#7c3aed', '#be123c', '#047857', '#b45309', '#dc2626'];
+
+    const BLACK_CUP_SVG = `
+      <span class="glowing-black-cup" title="كأس صاحب الشات الأسود المتوهج">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#09090b" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+        </svg>
+      </span>
+    `;
+
+    const ROOMS = [
+      { id: 'general', name: 'الغرفة | العامة', flag: '🌍', online: 1, pinned: true, category: 'popular', desc: 'تعارف ودردشة عامة لكل الدول العربية' },
+      { id: 'egypt', name: 'غرفة | مصر', flag: '🇪🇬', online: 1, pinned: false, category: 'countries', desc: 'أهلاً بك في دردشة مصر — تعارف بنات وشباب مصر' },
+      { id: 'saudi', name: 'غرفة | السعودية', flag: '🇸🇦', online: 1, pinned: false, category: 'countries', desc: 'دردشة أهل المملكة — الرياض وجدة والدمام' },
+      { id: 'iraq', name: 'غرفة | العراق', flag: '🇮🇶', online: 1, pinned: false, category: 'countries', desc: 'شات بغداد والبصرة والموصل وكل المحافظات' },
+      { id: 'algeria', name: 'غرفة | الجزائر', flag: '🇩🇿', online: 1, pinned: false, category: 'countries', desc: 'تجمع أحباب الجزائر والوطن العربي' },
+      { id: 'syria', name: 'غرفة | سوريا', flag: '🇸🇾', online: 1, pinned: false, category: 'countries', desc: 'دردشة الشام وحلب وكل المحافظات السورية' },
+      { id: 'levant', name: 'غرفة | فلسطين والأردن', flag: '🇵🇸', online: 1, pinned: false, category: 'countries', desc: 'أهلاً بأهل القدس وعمان في غرفة واحدة' },
+      { id: 'morocco', name: 'غرفة | المغرب', flag: '🇲🇦', online: 1, pinned: false, category: 'countries', desc: 'دردشة المغرب العربي وتعارف محترم' },
+      { id: 'maghreb', name: 'غرفة | تونس وليبيا', flag: '🇹🇳', online: 1, pinned: false, category: 'countries', desc: 'لقاء الأشقاء من تونس وطرابلس وبنغازي' },
+      { id: 'yemen', name: 'غرفة | اليمن', flag: '🇾🇪', online: 1, pinned: false, category: 'countries', desc: 'دردشة صنعاء وعدن وكل أهل اليمن' }
+    ];
+
+    const TRIVIA_QUESTIONS = [
+      { q: 'ما هي أكبر دولة عربية من حيث المساحة؟', options: ['مصر', 'السعودية', 'الجزائر', 'السودان'], answer: 2 },
+      { q: 'ما هو الكوكب الملقب بالكوكب الأحمر؟', options: ['المريخ', 'الزهرة', 'المشتري', 'عطارد'], answer: 0 },
+      { q: 'كم عدد ألوان قوس قزح؟', options: ['5 ألوان', '6 ألوان', '7 ألوان', '8 ألوان'], answer: 2 },
+      { q: 'خمن الفيلم من الإيموجي: 🦁👑', options: ['طرزان', 'الأسد الملك', 'علاء الدين', 'نيمو'], answer: 1 }
+    ];
+
+    const CONFESSION_QUESTIONS = [
+      'إيه أكتر موقف محرج حصلك ومش قادر تنساه؟ 😂',
+      'لو معاك مليون دولار دلوقتي، أول حاجة هتشتريها إيه؟ 💸',
+      'إيه الصفة اللي بتكرهها جداً في الشخص اللي قدامك؟',
+      'أكتر أغنية بتسمعها اليومين دول إيه؟ 🎵',
+      'لو تقدر تسافر أي بلد بكرة الصبح، هتختار فين؟ ✈️'
+    ];
+
+    const GIFTS = [
+      { id: 'rose', name: 'وردة حمراء', icon: '🌹', xp: 10 },
+      { id: 'heart', name: 'قلب كبير', icon: '❤️', xp: 15 },
+      { id: 'crown', name: 'تاج ملكي', icon: '👑', xp: 30 },
+      { id: 'fireworks', name: 'ألعاب نارية', icon: '🎆', xp: 50 }
+    ];
+
+    const EMOJIS = ['😂', '❤️', '😍', '🔥', '👍', '🌹', '✨', '👑', '💎', '😭', '😎', '🥳', '🤝', '🌸', '🎵', '👏', '🙌', '💯', '🤩', '😊', '😜'];
+
+    const state = {
+      currentUser: {
+        id: 'u-' + Math.random().toString(36).slice(2, 10),
+        email: '',
+        name: 'زائر',
+        gender: 'ذكر',
+        age: '20',
+        rankId: 'guest',
+        level: 1,
+        xp: 20,
+        coins: 500,
+        msgs: 0,
+        gifts: 0,
+        isMember: false,
+        banned: false,
+        color: '#0ea5e9',
+        textColor: '#1f2937',
+        fontFamily: 'Cairo',
+        fontSize: '14px',
+        frame: 'frame-none',
+        photo: null,
+        bio: 'مستخدم جديد في شات العرب'
+      },
+      currentRoom: ROOMS[1],
+      pendingRoomId: null,
+      onlineUsers: [],
+      messagesByRoom: {},
+      reports: [],
+      replyTo: null,
+      friends: [],
+      mutedUsers: [],
+      dmClosedAll: false,
+      dmBlockedUsers: [],
+      notifications: [
+        { id: 'n1', icon: '👋', text: 'أهلاً بك في شات العرب المباشر!', time: 'الآن', unread: true }
+      ],
+      sidebarTab: 'kobar',
+      ownerTab: 'ranks',
+      soundEnabled: true,
+      darkMode: false,
+      listening: false,
+      micSlots: [
+        { id: 1, user: null },
+        { id: 2, user: null },
+        { id: 3, user: null },
+        { id: 4, user: null }
+      ],
+      selectedUserForAction: null,
+      activeDmUser: { id: '', name: 'عضو' },
+      dmHistory: {},
+      roomFilter: 'all',
+      radioPlaying: false,
+      realtimeChannel: null,
+      dmChannel: null
+    };
+
+    try {
+      const saved = localStorage.getItem('arab_chat_real_v1');
+      if (saved) state.currentUser = { ...state.currentUser, ...JSON.parse(saved) };
+    } catch (e) {}
+
+    function getRankObj(rankId) {
+      return RANKS.find(r => r.id === rankId) || RANKS[0];
+    }
+
+    function saveUserLocal() {
+      try { localStorage.setItem('arab_chat_real_v1', JSON.stringify(state.currentUser)); } catch (e) {}
+    }
+
+    async function syncUserToDB() {
+      saveUserLocal();
+      if (!sb || state.currentUser.name === 'زائر') return;
+      try {
+        await sb.from('chat_users').upsert({
+          id: state.currentUser.id,
+          email: state.currentUser.email || null,
+          name: state.currentUser.name,
+          gender: state.currentUser.gender,
+          age: state.currentUser.age,
+          rank_id: state.currentUser.rankId,
+          level: state.currentUser.level,
+          coins: state.currentUser.coins,
+          msgs: state.currentUser.msgs,
+          gifts: state.currentUser.gifts,
+          color: state.currentUser.color,
+          text_color: state.currentUser.textColor,
+          font_family: state.currentUser.fontFamily,
+          font_size: state.currentUser.fontSize,
+          frame: state.currentUser.frame,
+          photo: state.currentUser.photo,
+          bio: state.currentUser.bio,
+          last_seen: new Date().toISOString()
+        });
+      } catch (e) {}
+    }
+
+    async function fetchOnlineUsers() {
+      if (!sb) return;
+      try {
+        const { data } = await sb.from('chat_users').select('*').order('level', { ascending: false }).limit(50);
+        if (data) {
+          state.onlineUsers = data.map(u => ({
+            id: u.id,
+            email: u.email,
+            name: u.name,
+            gender: u.gender,
+            age: u.age,
+            rankId: u.rank_id || 'guest',
+            level: u.level || 1,
+            coins: u.coins || 500,
+            msgs: u.msgs || 0,
+            gifts: u.gifts || 0,
+            banned: !!u.banned,
+            color: u.color || '#0ea5e9',
+            textColor: u.text_color || '#1f2937',
+            fontFamily: u.font_family || 'Cairo',
+            fontSize: u.font_size || '14px',
+            frame: u.frame || 'frame-none',
+            photo: u.photo,
+            bio: u.bio || 'عضو في شات العرب'
+          }));
+          // Sync my own rank if Owner updated me!
+          const meInDb = state.onlineUsers.find(u => u.id === state.currentUser.id);
+          if (meInDb) {
+            if (meInDb.banned) {
+              showToast('تم حظرك من قِبل إدارة الشات', 'warn');
+              backToDirectory();
+            }
+            if (state.currentUser.email.toLowerCase() !== OWNER_EMAIL) {
+              state.currentUser.rankId = meInDb.rankId;
+              state.currentUser.level = getRankObj(meInDb.rankId).level;
+              saveUserLocal();
+              updateUserUI();
+            }
+          }
+          document.getElementById('room-online-badge').textContent = state.onlineUsers.length;
+          renderLeftSidebar();
+        }
+      } catch (e) {}
+    }
+
+    function addNotification(icon, text) {
+      const time = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      state.notifications.unshift({ id: 'n-' + Date.now(), icon, text, time, unread: true });
+      if (state.notifications.length > 25) state.notifications.pop();
+      updateNotifUI();
+    }
+
+    function updateNotifUI() {
+      const unreadCount = state.notifications.filter(n => n.unread).length;
+      const badge = document.getElementById('notif-badge');
+      badge.textContent = unreadCount;
+      badge.classList.toggle('hidden', unreadCount === 0);
+      if (state.notifications.length > 0) {
+        const latest = state.notifications[0];
+        document.getElementById('latest-notif-text').textContent = `${latest.icon} ${latest.text} (${latest.time})`;
+      }
+    }
+
+    function gainXP(amount) {
+      state.currentUser.xp += amount;
+      state.currentUser.coins += amount * 5;
+      if (state.currentUser.xp >= 100) {
+        state.currentUser.xp -= 100;
+        if (state.currentUser.rankId !== 'owner') state.currentUser.level += 1;
+        addNotification('🎉', `ارتفع مستواك إلى المستوى ${state.currentUser.level}!`);
+        showToast(`🎉 مبروك! ارتفع مستواك إلى المستوى ${state.currentUser.level}`, 'success');
+        playPing(880);
+      }
+      syncUserToDB();
+      updateUserUI();
+      renderLeftSidebar();
+    }
+
+    function initRoomMessages(room) {
+      if (state.messagesByRoom[room.id]) return;
+      state.messagesByRoom[room.id] = [
+        {
+          id: 'sys-topic-' + room.id,
+          type: 'topic',
+          text: `${room.desc} — دردشة حقيقية مباشرة! اضغط على أي اسم لعمل @منشن أو فتح بروفايله.`
+        }
+      ];
+    }
+
+    function playPing(freq = 660) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = { info: 'bg-slate-900 text-white', success: 'bg-emerald-600 text-white', warn: 'bg-amber-600 text-white' };
+      el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold text-center transition-all duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2600);
+    }
+
+    function launchGiftAnimation(emoji) {
+      const overlay = document.getElementById('gift-overlay');
+      for (let i = 0; i < 12; i++) {
+        const p = document.createElement('div');
+        p.className = 'gift-particle';
+        p.textContent = emoji;
+        p.style.left = (10 + Math.random() * 80) + '%';
+        p.style.animationDelay = (Math.random() * 0.6) + 's';
+        overlay.appendChild(p);
+        setTimeout(() => p.remove(), 3200);
+      }
+      playPing(920);
+    }
+
+    function renderAvatarContent(user) {
+      if (user.photo) return `<img src="${user.photo}" alt="${user.name}" class="w-full h-full object-cover" />`;
+      return (user.name || 'ز').charAt(0);
+    }
+
+    function updateUserUI() {
+      const rank = getRankObj(state.currentUser.rankId);
+      const isOwner = state.currentUser.rankId === 'owner';
+
+      document.getElementById('header-user-label').textContent = state.currentUser.name === 'زائر' ? 'دخول الزوار' : state.currentUser.name;
+      document.getElementById('my-username-top').innerHTML = `${isOwner ? BLACK_CUP_SVG : ''} <span>${state.currentUser.name}</span>`;
+      document.getElementById('my-rank-top').textContent = isOwner ? '🏆 صاحب الشات (أونر)' : `${rank.badge} ${rank.name} • Lv.${state.currentUser.level}`;
+
+      const avatarEl = document.getElementById('my-avatar-circle');
+      avatarEl.className = `w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold overflow-hidden ${state.currentUser.frame}`;
+      avatarEl.style.background = state.currentUser.color;
+      avatarEl.innerHTML = renderAvatarContent(state.currentUser);
+
+      // Owner-only buttons
+      document.getElementById('btn-owner-panel-dir').classList.toggle('hidden', !isOwner);
+      document.getElementById('btn-owner-panel-dir').classList.toggle('flex', isOwner);
+      document.getElementById('menu-owner-panel').classList.toggle('hidden', !isOwner);
+      document.getElementById('btn-owner-panel-strip').classList.toggle('hidden', !isOwner);
+      document.getElementById('btn-owner-panel-strip').classList.toggle('flex', isOwner);
+      document.getElementById('owner-status-card').classList.toggle('hidden', !isOwner);
+
+      const isStaff = ['mod', 'admin', 'super_admin', 'owner'].includes(state.currentUser.rankId);
+      document.getElementById('btn-clear-chat-admin').classList.toggle('hidden', !isStaff);
+    }
+
+    // ==================== LEFT SIDEBAR ====================
+    function renderLeftSidebar() {
+      const box = document.getElementById('sidebar-list-content');
+      if (!box) return;
+
+      const list = state.onlineUsers.length ? state.onlineUsers : [state.currentUser];
+      const sorted = state.sidebarTab === 'kobar'
+        ? [...list].sort((a, b) => (b.level || 1) - (a.level || 1))
+        : [...list].sort((a, b) => (b.coins || 0) - (a.coins || 0));
+
+      box.innerHTML = sorted.map((u, idx) => {
+        const isOwner = u.rankId === 'owner';
+        const rank = getRankObj(u.rankId);
+        const isMe = u.id === state.currentUser.id;
+        return `
+          <button onclick="openUserAction('${u.name.replace(/'/g, "\\'")}', ${u.level || 1}, '${u.color}', '${u.rankId || 'guest'}', '${u.id}')" class="w-full p-2 rounded-xl border text-right flex items-center justify-between gap-2 transition hover:bg-sky-50 dark:hover:bg-slate-800 ${isOwner ? 'border-amber-400 bg-zinc-950 text-white' : 'border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[11px] font-extrabold w-4 text-center ${idx === 0 ? 'text-amber-500' : 'text-gray-400'}">#${idx + 1}</span>
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-extrabold shrink-0 overflow-hidden ${u.frame || 'frame-none'}" style="background:${u.color}">
+                ${renderAvatarContent(u)}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold truncate flex items-center gap-1">
+                  ${isOwner ? BLACK_CUP_SVG : (rank.badge || '')}
+                  <span>${u.name}${isMe ? ' (أنت)' : ''}</span>
+                </div>
+                <div class="text-[10px] ${isOwner ? 'text-amber-300' : 'text-gray-500'} truncate">
+                  ${state.sidebarTab === 'kobar' ? `${rank.name} • Lv.${u.level || 1}` : `💎 ${(u.coins || 0).toLocaleString()} نقطة`}
+                </div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ==================== DIRECTORY ====================
+    function renderRooms() {
+      const grid = document.getElementById('rooms-grid');
+      const query = document.getElementById('room-search-input').value.trim().toLowerCase();
+      const filtered = ROOMS.filter(r => {
+        const matchesQuery = r.name.toLowerCase().includes(query) || r.desc.toLowerCase().includes(query);
+        if (!matchesQuery) return false;
+        if (state.roomFilter === 'popular') return r.pinned || r.id === 'egypt' || r.id === 'saudi';
+        if (state.roomFilter === 'countries') return r.id !== 'general';
+        return true;
+      });
+
+      grid.innerHTML = filtered.map(r => `
+        <div class="bg-white rounded-2xl p-3.5 border border-gray-200 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3 surface-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-gray-100 dark:bg-slate-800 flex items-center justify-center text-2xl shrink-0 border border-gray-200 dark:border-slate-700">${r.flag}</div>
+              <div class="min-w-0">
+                <h3 class="font-extrabold text-sm sm:text-base truncate">${r.name}</h3>
+                <p class="text-[11px] text-gray-500 dark:text-slate-400 truncate">${r.desc}</p>
+              </div>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot mb-1"></span>
+              <span class="text-[10px] text-emerald-600 font-bold">مفتوح</span>
+            </div>
+          </div>
+          <button onclick="attemptEnterRoom('${r.id}')" class="w-full bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-xs sm:text-sm transition">
+            <span>دخول الغرفة</span>
+            <span class="text-emerald-400">➔</span>
+            ${r.pinned ? '<span title="غرفة مثبتة">📌</span>' : ''}
+            <span>🔓</span>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.attemptEnterRoom = function(roomId) {
+      if (state.currentUser.name === 'زائر') {
+        state.pendingRoomId = roomId;
+        openLoginModal();
+        showToast('اكتب اسمك للدخول إلى الغرفة فوراً');
+        return;
+      }
+      enterRoom(roomId);
+    };
+
+    async function loadRoomHistoryAndSubscribe(roomId) {
+      if (!sb) return;
+      try {
+        const { data } = await sb
+          .from('room_messages')
+          .select('*')
+          .eq('room_id', roomId)
+          .order('created_at', { ascending: true })
+          .limit(60);
+
+        if (data) {
+          initRoomMessages(state.currentRoom);
+          const topic = state.messagesByRoom[roomId][0];
+          const mapped = data.map(row => ({
+            id: row.id,
+            type: row.msg_type || 'chat',
+            user: row.user_json || { name: 'عضو', rankId: 'guest', level: 1, color: '#0ea5e9' },
+            text: row.text,
+            time: new Date(row.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+            replyTo: row.reply_json,
+            reactions: {},
+            extra: row.extra_json
+          }));
+          state.messagesByRoom[roomId] = [topic, ...mapped];
+          renderChatMessages();
+        }
+
+        if (state.realtimeChannel) sb.removeChannel(state.realtimeChannel);
+        state.realtimeChannel = sb
+          .channel('room-' + roomId)
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_messages', filter: `room_id=eq.${roomId}` }, payload => {
+            const row = payload.new;
+            const list = state.messagesByRoom[roomId] || [];
+            if (list.some(m => m.id === row.id)) return;
+            const u = row.user_json || { name: 'عضو', rankId: 'guest', level: 1, color: '#0ea5e9' };
+            list.push({
+              id: row.id,
+              type: row.msg_type || 'chat',
+              user: u,
+              text: row.text,
+              time: new Date(row.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+              replyTo: row.reply_json,
+              reactions: {},
+              extra: row.extra_json
+            });
+            if (row.text && row.text.includes('@' + state.currentUser.name)) {
+              addNotification('💬', `${u.name} عمل لك منشن في ${state.currentRoom.name}`);
+              playPing(820);
+            } else if (u.id !== state.currentUser.id) {
+              playPing(620);
+            }
+            renderChatMessages();
+          })
+          .subscribe();
+      } catch (e) {}
+    }
+
+    function enterRoom(roomId) {
+      const room = ROOMS.find(r => r.id === roomId) || ROOMS[0];
+      state.currentRoom = room;
+      initRoomMessages(room);
+
+      document.getElementById('directory-view').classList.add('hidden');
+      document.getElementById('chat-view').classList.remove('hidden');
+      document.getElementById('chat-view').classList.add('flex');
+
+      document.getElementById('top-room-name').textContent = room.name;
+      document.getElementById('dropdown-room-title').textContent = room.name;
+      document.getElementById('dropdown-room-icon').textContent = room.flag;
+      document.getElementById('watermark-flag').textContent = room.flag;
+      document.getElementById('watermark-title').textContent = `أهلاً بكم في ${room.name}`;
+
+      renderMicSlots();
+      syncUserToDB().then(fetchOnlineUsers);
+      loadRoomHistoryAndSubscribe(room.id);
+      updateNotifUI();
+      renderChatMessages();
+      playPing(720);
+    }
+
+    function backToDirectory() {
+      document.getElementById('chat-view').classList.add('hidden');
+      document.getElementById('chat-view').classList.remove('flex');
+      document.getElementById('directory-view').classList.remove('hidden');
+      document.getElementById('room-dropdown-menu').classList.add('hidden');
+      if (sb && state.realtimeChannel) sb.removeChannel(state.realtimeChannel);
+    }
+
+    function renderMicSlots() {
+      const container = document.getElementById('mic-slots-container');
+      container.innerHTML = state.micSlots.map(slot => {
+        const active = slot.user !== null;
+        return `
+          <button onclick="toggleMicSlot(${slot.id})" class="flex-1 min-w-[75px] py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition ${
+            active ? 'bg-emerald-600 text-white shadow' : 'bg-sky-600/20 hover:bg-sky-600/30 text-sky-900 dark:text-sky-200 border border-sky-500/30'
+          }">
+            <span>${active ? '🎙️ ' + slot.user : '🎤 مايك ' + slot.id}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.toggleMicSlot = function(slotId) {
+      const slot = state.micSlots.find(s => s.id === slotId);
+      if (!slot) return;
+      if (slot.user === state.currentUser.name) {
+        slot.user = null;
+        showToast('نزلت من المايك');
+      } else if (!slot.user) {
+        state.micSlots.forEach(s => { if (s.user === state.currentUser.name) s.user = null; });
+        slot.user = state.currentUser.name;
+        showToast(`طلعت على المايك رقم ${slotId} 🎙️`, 'success');
+        playPing(880);
+      }
+      renderMicSlots();
+    };
+
+    // ==================== MENTION, REPORT & CHAT MESSAGES ====================
+    window.mentionUser = function(name) {
+      const inp = document.getElementById('chat-input');
+      const prefix = `@${name} `;
+      if (!inp.value.includes(prefix)) inp.value = prefix + inp.value;
+      inp.focus();
+      showToast(`تم عمل منشن لـ @${name} في العام`);
+    };
+
+    window.reportMessage = async function(senderName, text) {
+      if (sb) {
+        try {
+          await sb.from('reports').insert({
+            reporter: state.currentUser.name,
+            reported_user: senderName,
+            message_text: text,
+            room_name: state.currentRoom.name
+          });
+        } catch (e) {}
+      }
+      showToast('🚩 تم إرسال البلاغ لصاحبة الشات للمراجعة', 'warn');
+    };
+
+    function formatMessageWithMentions(text) {
+      return text.replace(/(@[\u0600-\u06FF\w_]+)/g, '<span class="bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 font-extrabold px-1.5 py-0.5 rounded-md">$1</span>');
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chat-messages');
+      const msgs = state.messagesByRoom[state.currentRoom.id] || [];
+
+      box.innerHTML = msgs.map(m => {
+        if (m.user && state.mutedUsers.includes(m.user.name)) return '';
+
+        if (m.type === 'topic') {
+          return `
+            <div class="my-2 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-xl p-3 text-xs text-emerald-950 dark:text-emerald-100">
+              <div class="font-extrabold text-emerald-700 dark:text-emerald-300 mb-1">📌 الموضوع</div>
+              <p class="leading-relaxed">${m.text}</p>
+            </div>
+          `;
+        }
+
+        if (m.type === 'gift') {
+          const ex = m.extra || {};
+          return `
+            <div class="my-2 bg-gradient-to-l from-amber-50 to-pink-50 dark:from-amber-950/40 dark:to-pink-950/40 border border-amber-300 dark:border-amber-700 rounded-xl p-2.5 text-xs flex items-center justify-between shadow-xs">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">${ex.giftIcon || '🎁'}</span>
+                <div><span class="font-extrabold text-pink-600">${m.user?.name || 'عضو'}</span>: ${m.text}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        if (m.type === 'trivia' && m.extra) {
+          const t = m.extra;
+          return `
+            <div class="my-2 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 rounded-2xl p-3 text-xs shadow-xs">
+              <div class="font-extrabold text-indigo-700 dark:text-indigo-300 mb-1.5">🎮 مسابقة الغرفة السريعة (+25 XP)</div>
+              <p class="font-bold text-sm mb-2">${t.question}</p>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${t.options.map((opt, idx) => `
+                  <button onclick="answerTrivia('${m.id}', ${idx})" ${t.solved ? 'disabled' : ''} class="py-1.5 px-2.5 rounded-lg font-bold text-right border transition ${
+                    t.solved ? (idx === t.answer ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-gray-100 opacity-60') : 'bg-white dark:bg-slate-800 hover:bg-indigo-100 border-indigo-200'
+                  }">${opt}</button>
+                `).join('')}
+              </div>
+              ${t.winner ? `<div class="mt-2 font-bold text-emerald-600">🏆 الفائز: ${t.winner}</div>` : ''}
+            </div>
+          `;
+        }
+
+        if (m.type === 'confession') {
+          return `
+            <div class="my-2 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-2xl p-3 text-xs shadow-xs">
+              <div class="font-extrabold text-rose-600 mb-1">🔥 فقرة الصراحة والجرأة</div>
+              <p class="font-bold text-sm">${m.text}</p>
+            </div>
+          `;
+        }
+
+        const u = m.user || { name: 'عضو', rankId: 'guest', level: 1, color: '#0ea5e9' };
+        const reactions = m.reactions || {};
+        const msgFont = u.fontFamily || 'Cairo';
+        const msgSize = u.fontSize || '14px';
+        const msgColor = u.textColor || '';
+        const isOwnerMsg = u.rankId === 'owner';
+        const mentionsMe = (m.text || '').includes('@' + state.currentUser.name);
+
+        return `
+          <div class="chat-msg-row flex items-start gap-2.5 p-1.5 rounded-xl ${mentionsMe ? 'bg-amber-50/70 dark:bg-amber-950/25 border-r-4 border-amber-400' : ''}">
+            <button onclick="openUserAction('${u.name.replace(/'/g, "\\'")}', ${u.level || 1}, '${u.color}', '${u.rankId || 'guest'}', '${u.id || ''}')" class="relative shrink-0 mt-0.5">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center text-white font-extrabold text-sm overflow-hidden ${u.frame || 'frame-none'}" style="background:${u.color || '#0ea5e9'}">
+                ${renderAvatarContent(u)}
+              </div>
+              <span class="absolute -top-1 -right-1 bg-purple-700 text-white text-[9px] font-bold px-1 rounded-full border border-white">${u.level || 1}</span>
+            </button>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center flex-wrap gap-1.5">
+                <button onclick="openUserAction('${u.name.replace(/'/g, "\\'")}', ${u.level || 1}, '${u.color}', '${u.rankId || 'guest'}', '${u.id || ''}')" class="font-extrabold text-xs sm:text-sm hover:underline flex items-center gap-1" style="color:${u.color || '#0284c7'}">
+                  ${isOwnerMsg ? BLACK_CUP_SVG : getRankObj(u.rankId).badge} <span>${u.name}</span>
+                </button>
+                <span class="text-[9px] px-1.5 py-0.5 rounded-full font-bold ${isOwnerMsg ? 'bg-zinc-950 text-amber-300 border border-amber-400' : 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300'}">${getRankObj(u.rankId).name}</span>
+                <span class="text-[10px] text-gray-400">${m.time || ''}</span>
+                <button onclick="mentionUser('${u.name.replace(/'/g, "\\'")}')" class="text-[10px] text-indigo-600 hover:bg-indigo-50 px-1.5 py-0.5 rounded font-bold transition">@ منشن</button>
+                <button onclick="setReply('${u.name.replace(/'/g, "\\'")}', '${(m.text || '').replace(/'/g, "\\'")}')" class="text-[10px] text-emerald-600 hover:bg-emerald-50 px-1.5 py-0.5 rounded font-bold transition">↩ رد</button>
+                <button onclick="reportMessage('${u.name.replace(/'/g, "\\'")}', '${(m.text || '').replace(/'/g, "\\'")}')" class="text-[10px] text-rose-500 hover:bg-rose-50 px-1 py-0.5 rounded font-bold transition" title="إبلاغ">🚩</button>
+              </div>
+
+              ${m.replyTo ? `
+                <div class="mt-1 mb-1 pr-2.5 border-r-2 border-sky-400 bg-gray-100 dark:bg-slate-800 rounded-l-lg py-1 px-2 text-[11px] text-gray-600 dark:text-slate-300">
+                  <span class="font-bold text-sky-600">${m.replyTo.user}:</span> ${m.replyTo.text}
+                </div>
+              ` : ''}
+
+              <p class="leading-relaxed break-words mt-0.5" style="font-family:'${msgFont}', sans-serif; font-size:${msgSize}; ${msgColor ? 'color:' + msgColor + ';' : ''}">${formatMessageWithMentions(m.text || '')}</p>
+
+              <div class="flex items-center gap-1 mt-1">
+                ${['😂', '❤️', '🔥'].map(emo => {
+                  const count = reactions[emo] || 0;
+                  return `<button onclick="toggleReaction('${m.id}', '${emo}')" class="text-[10px] px-1.5 py-0.5 rounded-full border ${count > 0 ? 'bg-sky-50 border-sky-200 text-sky-700 font-bold dark:bg-slate-800 dark:border-slate-600 dark:text-sky-300' : 'border-transparent text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800'} transition">${emo}${count > 0 ? ' ' + count : ''}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.toggleReaction = function(msgId, emo) {
+      const msgs = state.messagesByRoom[state.currentRoom.id] || [];
+      const msg = msgs.find(m => m.id == msgId);
+      if (!msg) return;
+      msg.reactions = msg.reactions || {};
+      msg.reactions[emo] = (msg.reactions[emo] || 0) + 1;
+      renderChatMessages();
+    };
+
+    window.answerTrivia = function(msgId, idx) {
+      const msgs = state.messagesByRoom[state.currentRoom.id] || [];
+      const msg = msgs.find(m => m.id == msgId);
+      if (!msg || !msg.extra || msg.extra.solved) return;
+      msg.extra.solved = true;
+      if (idx === msg.extra.answer) {
+        msg.extra.winner = state.currentUser.name + ' (+25 XP)';
+        gainXP(25);
+        showToast('إجابة صحيحة! كسبت 25 نقطة خبرة 🏆', 'success');
+      } else {
+        msg.extra.winner = 'إجابة خاطئة! الإجابة الصحيحة: ' + msg.extra.options[msg.extra.answer];
+        showToast('حظ أوفر في السؤال القادم!', 'warn');
+      }
+      renderChatMessages();
+    };
+
+    async function sendRoomPayload(type, text, extra = null) {
+      const userSnap = {
+        id: state.currentUser.id,
+        name: state.currentUser.name,
+        rankId: state.currentUser.rankId,
+        level: state.currentUser.level,
+        color: state.currentUser.color,
+        textColor: state.currentUser.textColor,
+        fontFamily: state.currentUser.fontFamily,
+        fontSize: state.currentUser.fontSize,
+        frame: state.currentUser.frame,
+        photo: state.currentUser.photo
+      };
+
+      const localObj = {
+        id: 'local-' + Date.now(),
+        type,
+        user: userSnap,
+        text,
+        time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+        replyTo: state.replyTo,
+        reactions: {},
+        extra
+      };
+
+      if (sb) {
+        try {
+          const { data } = await sb.from('room_messages').insert({
+            room_id: state.currentRoom.id,
+            msg_type: type,
+            user_json: userSnap,
+            text,
+            reply_json: state.replyTo,
+            extra_json: extra
+          }).select().single();
+          if (data) localObj.id = data.id;
+        } catch (e) {}
+      }
+
+      const list = state.messagesByRoom[state.currentRoom.id] || [];
+      if (!list.some(m => m.id === localObj.id)) {
+        list.push(localObj);
+      }
+      renderChatMessages();
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      state.currentUser.msgs = (state.currentUser.msgs || 0) + 1;
+      sendRoomPayload('chat', text);
+      input.value = '';
+      clearReply();
+      gainXP(5);
+      playPing(580);
+    }
+
+    window.setReply = function(user, text) {
+      state.replyTo = { user, text: text.slice(0, 60) };
+      document.getElementById('reply-target-user').textContent = user;
+      document.getElementById('reply-target-text').textContent = state.replyTo.text;
+      document.getElementById('reply-preview-bar').classList.remove('hidden');
+      document.getElementById('chat-input').focus();
+    };
+
+    function clearReply() {
+      state.replyTo = null;
+      document.getElementById('reply-preview-bar').classList.add('hidden');
+    }
+
+    // ==================== OWNER PANEL (RANKS, BAN, REPORTS) ====================
+    async function openOwnerPanel() {
+      if (state.currentUser.rankId !== 'owner') {
+        showToast('هذه اللوحة متاحة لصاحبة الشات فقط 👑', 'warn');
+        return;
+      }
+      await fetchOnlineUsers();
+      if (sb) {
+        try {
+          const { data } = await sb.from('reports').select('*').order('created_at', { ascending: false }).limit(30);
+          if (data) state.reports = data;
+        } catch (e) {}
+      }
+      renderOwnerPanelBody();
+      document.getElementById('owner-panel-modal').classList.remove('hidden');
+    }
+
+    function renderOwnerPanelBody() {
+      const body = document.getElementById('owner-panel-body');
+      if (state.ownerTab === 'ranks') {
+        const users = state.onlineUsers.filter(u => u.id !== state.currentUser.id);
+        body.innerHTML = users.length ? users.map(u => `
+          <div class="p-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="font-extrabold text-sm">${getRankObj(u.rankId).badge} ${u.name}</div>
+              <button onclick="ownerToggleBan('${u.id}', ${!u.banned})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${u.banned ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                ${u.banned ? 'فك الحظر' : 'حظر العضو'}
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold text-gray-500">تعيين الرتبة:</span>
+              <select onchange="ownerSetRank('${u.id}', this.value)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold">
+                ${RANKS.filter(r => r.id !== 'owner').map(r => `
+                  <option value="${r.id}" ${u.rankId === r.id ? 'selected' : ''}>${r.badge} ${r.name} (Lv.${r.level})</option>
+                `).join('')}
+              </select>
+            </div>
+          </div>
+        `).join('') : '<p class="text-xs text-center text-gray-500 py-6">لا يوجد أعضاء مسجلين غيرك حتى الآن.</p>';
+      } else {
+        body.innerHTML = state.reports.length ? state.reports.map(r => `
+          <div class="p-3 rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-slate-800 text-xs space-y-1">
+            <div class="flex justify-between font-extrabold text-rose-700 dark:text-rose-300">
+              <span>بلاغ ضد: ${r.reported_user}</span>
+              <span>من: ${r.reporter}</span>
+            </div>
+            <p class="bg-white dark:bg-slate-900 p-2 rounded-lg border border-rose-100 dark:border-slate-700">${r.message_text}</p>
+            <div class="text-[10px] text-gray-500">الغرفة: ${r.room_name || 'خاص'}</div>
+          </div>
+        `).join('') : '<p class="text-xs text-center text-gray-500 py-6">لا توجد بلاغات حالياً ✅</p>';
+      }
+    }
+
+    window.ownerSetRank = async function(userId, newRankId) {
+      const rank = getRankObj(newRankId);
+      if (sb) {
+        try {
+          await sb.from('chat_users').update({ rank_id: newRankId, level: rank.level }).eq('id', userId);
+        } catch (e) {}
+      }
+      await fetchOnlineUsers();
+      showToast(`تم تغيير رتبة العضو إلى ${rank.badge} ${rank.name}`, 'success');
+    };
+
+    window.ownerToggleBan = async function(userId, banStatus) {
+      if (sb) {
+        try {
+          await sb.from('chat_users').update({ banned: banStatus }).eq('id', userId);
+        } catch (e) {}
+      }
+      await fetchOnlineUsers();
+      renderOwnerPanelBody();
+      showToast(banStatus ? 'تم حظر العضو 🚫' : 'تم فك الحظر ✅', 'warn');
+    };
+
+    // ==================== PROFILE MODAL LOGIC ====================
+    let tempPhotoData = null;
+    let tempFrame = 'frame-none';
+    let tempColor = '#0ea5e9';
+    let tempTextColor = '#1f2937';
+
+    function openProfileModal() {
+      tempPhotoData = state.currentUser.photo;
+      tempFrame = state.currentUser.frame;
+      tempColor = state.currentUser.color;
+      tempTextColor = state.currentUser.textColor || '#1f2937';
+
+      document.getElementById('prof-input-name').value = state.currentUser.name;
+      document.getElementById('prof-input-bio').value = state.currentUser.bio || '';
+      document.getElementById('prof-font-family').value = state.currentUser.fontFamily || 'Cairo';
+      document.getElementById('prof-font-size').value = state.currentUser.fontSize || '14px';
+
+      openProfileModalPreviewOnly();
+      document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    window.selectTempFrame = function(fId) { tempFrame = fId; openProfileModalPreviewOnly(); };
+    window.selectTempColor = function(c) { tempColor = c; openProfileModalPreviewOnly(); };
+    window.selectTempTextColor = function(c) { tempTextColor = c; openProfileModalPreviewOnly(); };
+
+    function openProfileModalPreviewOnly() {
+      document.getElementById('frame-options').innerHTML = FRAMES.map(f => `
+        <button type="button" onclick="selectTempFrame('${f.id}')" class="p-2 rounded-xl border text-center font-bold transition ${tempFrame === f.id ? 'border-sky-500 bg-sky-50 dark:bg-slate-700' : 'border-gray-200 dark:border-slate-700'}">
+          <div class="w-7 h-7 rounded-full bg-slate-300 mx-auto mb-1 ${f.id}"></div>
+          <span class="text-[10px]">${f.name}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('color-options').innerHTML = NAME_COLORS.map(c => `
+        <button type="button" onclick="selectTempColor('${c}')" class="w-7 h-7 rounded-full border-2 ${tempColor === c ? 'border-slate-900 scale-110' : 'border-white'}" style="background:${c}"></button>
+      `).join('');
+
+      document.getElementById('text-color-options').innerHTML = TEXT_COLORS.map(c => `
+        <button type="button" onclick="selectTempTextColor('${c}')" class="w-7 h-7 rounded-full border-2 ${tempTextColor === c ? 'border-amber-400 scale-110' : 'border-white'}" style="background:${c}"></button>
+      `).join('');
+
+      updateProfilePreview();
+    }
+
+    function updateProfilePreview() {
+      const rank = getRankObj(state.currentUser.rankId);
+      const nameVal = document.getElementById('prof-input-name').value.trim() || state.currentUser.name;
+      const fontFam = document.getElementById('prof-font-family').value || 'Cairo';
+      const fontSz = document.getElementById('prof-font-size').value || '14px';
+      const isOwner = state.currentUser.rankId === 'owner';
+
+      const av = document.getElementById('prof-preview-avatar');
+      av.className = `w-20 h-20 rounded-full text-white text-3xl font-extrabold flex items-center justify-center overflow-hidden mb-2 ${tempFrame}`;
+      av.style.background = tempColor;
+      av.innerHTML = tempPhotoData ? `<img src="${tempPhotoData}" class="w-full h-full object-cover" />` : nameVal.charAt(0);
+
+      document.getElementById('prof-preview-name').innerHTML = `${isOwner ? BLACK_CUP_SVG : ''} <span>${nameVal}</span>`;
+      document.getElementById('prof-preview-name').style.color = tempColor;
+      document.getElementById('prof-preview-rank').textContent = isOwner
+        ? '🏆 أنتِ صاحبة الشات (الأونر) — الكأس الأسود المتوهج مفعّل'
+        : `${rank.badge} ${rank.name} • المستوى ${state.currentUser.level}`;
+
+      const msgPrev = document.getElementById('prof-preview-msg');
+      msgPrev.style.fontFamily = `'${fontFam}', sans-serif`;
+      msgPrev.style.fontSize = fontSz;
+      msgPrev.style.color = tempTextColor;
+
+      document.getElementById('prof-xp-text').textContent = `${state.currentUser.xp} / 100`;
+      document.getElementById('prof-xp-bar').style.width = `${state.currentUser.xp}%`;
+    }
+
+    // ==================== MODALS & DM ====================
+    function openLoginModal(tab = 'guest') {
+      document.getElementById('login-modal').classList.remove('hidden');
+      document.getElementById('guest-login-form').classList.toggle('hidden', tab === 'member');
+      document.getElementById('member-login-form').classList.toggle('hidden', tab !== 'member');
+    }
+
+    function openNotificationsModal() {
+      state.notifications.forEach(n => n.unread = false);
+      updateNotifUI();
+      openSideModal('الإشعارات المباشرة', state.notifications.length ? `
+        <div class="space-y-2 text-xs">
+          ${state.notifications.map(n => `
+            <div class="p-2.5 rounded-xl bg-sky-50 dark:bg-slate-800 border border-sky-100 dark:border-slate-700 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-base">${n.icon}</span>
+                <span class="font-semibold">${n.text}</span>
+              </div>
+              <span class="text-[10px] text-gray-400 shrink-0">${n.time}</span>
+            </div>
+          `).join('')}
+        </div>
+      ` : '<p class="text-xs text-gray-500 text-center py-4">لا توجد إشعارات حالياً.</p>');
+    }
+
+    function openNewsModal() {
+      openSideModal('الأخبار والتحديثات', `
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-emerald-50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700">
+            <div class="font-extrabold text-emerald-700 dark:text-emerald-300 mb-1">⚡ الشات متصل أونلاين</div>
+            <p>الرسائل العامة والخاصة والرتب شغالة لايف بين كل المستخدمين!</p>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 dark:bg-slate-800 border border-amber-200 dark:border-slate-700">
+            <div class="font-extrabold text-amber-700 dark:text-amber-300 mb-1">👑 نظام الرتب الحصري</div>
+            <p>الترقيات والرتب تُمنح فقط من قِبل صاحبة الشات (الأونر).</p>
+          </div>
+        </div>
+      `);
+    }
+
+    function openRanksModal() {
+      openSideModal('سُلّم الرتب والمستويات (من الأقل للأعلى)', `
+        <div class="space-y-2">
+          ${RANKS.map((r, i) => `
+            <div class="p-2.5 rounded-xl border ${r.id === 'owner' ? 'border-amber-400 bg-zinc-950 text-white' : 'border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800'} flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-xl">${r.id === 'owner' ? BLACK_CUP_SVG : r.badge}</span>
+                <div>
+                  <div class="font-extrabold text-sm" style="color:${r.id === 'owner' ? '#fbbf24' : r.color}">${i + 1}. ${r.name}</div>
+                  <div class="text-[11px] ${r.id === 'owner' ? 'text-gray-300' : 'text-gray-500'}">${r.perms}</div>
+                </div>
+              </div>
+              <span class="text-[10px] font-extrabold bg-slate-900 text-amber-300 px-2 py-1 rounded-full border border-amber-400/40">Lv.${r.level}</span>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function openGiftsModal(targetName = 'الجميع في الغرفة') {
+      openSideModal(`إرسال هدية إلى: ${targetName}`, `
+        <div class="grid grid-cols-2 gap-2.5">
+          ${GIFTS.map(g => `
+            <button onclick="sendGift('${g.id}', '${targetName.replace(/'/g, "\\'")}')" class="p-3 rounded-2xl border border-gray-200 dark:border-slate-700 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-slate-800 flex flex-col items-center gap-1 transition">
+              <span class="text-4xl">${g.icon}</span>
+              <span class="font-extrabold text-xs">${g.name}</span>
+              <span class="text-[10px] text-emerald-600 font-bold">+${g.xp} XP</span>
+            </button>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    window.sendGift = function(giftId, targetName) {
+      const gift = GIFTS.find(g => g.id === giftId) || GIFTS[0];
+      document.getElementById('side-modal').classList.add('hidden');
+      launchGiftAnimation(gift.icon);
+      state.currentUser.gifts = (state.currentUser.gifts || 0) + 1;
+      sendRoomPayload('gift', `أرسل ${gift.name} إلى ${targetName}! (+${gift.xp} XP)`, { giftIcon: gift.icon });
+      gainXP(gift.xp);
+    };
+
+    window.openUserAction = function(name, level, color, rankId = 'guest', id = '') {
+      if (name === state.currentUser.name || (id && id === state.currentUser.id)) {
+        openProfileModal();
+        return;
+      }
+      const found = state.onlineUsers.find(u => u.id === id || u.name === name) || { id, name, level, color, rankId, bio: 'عضو في شات العرب 🌸', msgs: 0, gifts: 0, coins: 500, frame: 'frame-none' };
+      const rank = getRankObj(found.rankId || rankId);
+      state.selectedUserForAction = found;
+
+      const av = document.getElementById('uam-avatar');
+      av.className = `w-[72px] h-[72px] rounded-full mx-auto mb-2 flex items-center justify-center text-2xl font-extrabold text-white shadow-lg overflow-hidden ${found.frame || 'frame-none'}`;
+      av.style.background = found.color || '#0284c7';
+      av.innerHTML = renderAvatarContent(found);
+
+      document.getElementById('uam-name').innerHTML = `${found.rankId === 'owner' ? BLACK_CUP_SVG : rank.badge} ${found.name}`;
+      document.getElementById('uam-meta').textContent = `${rank.name} • المستوى ${found.level}`;
+      document.getElementById('uam-bio').textContent = `"${found.bio || 'عضو في شات العرب'}"`;
+      document.getElementById('uam-stat-msgs').textContent = found.msgs || 0;
+      document.getElementById('uam-stat-gifts').textContent = found.gifts || 0;
+      document.getElementById('uam-stat-coins').textContent = (found.coins || 500).toLocaleString();
+
+      const isBlocked = state.dmBlockedUsers.includes(found.name);
+      document.getElementById('uam-btn-block-dm').textContent = isBlocked ? '✅ فتح الخاص لهذا العضو' : '🚫 إغلاق الخاص على هذا العضو';
+
+      document.getElementById('user-action-modal').classList.remove('hidden');
+    };
+
+    function openSideModal(title, htmlContent) {
+      document.getElementById('side-modal-title').textContent = title;
+      document.getElementById('side-modal-body').innerHTML = htmlContent;
+      document.getElementById('side-modal').classList.remove('hidden');
+    }
+
+    function updateDmPrivacyUI() {
+      const targetName = state.activeDmUser.name;
+      const isUserBlocked = state.dmBlockedUsers.includes(targetName);
+      const isAllClosed = state.dmClosedAll;
+
+      const btnUser = document.getElementById('btn-dm-block-user');
+      const btnAll = document.getElementById('btn-dm-close-all');
+      const banner = document.getElementById('dm-status-banner');
+      const inp = document.getElementById('dm-input');
+      const sendBtn = document.getElementById('dm-send-btn');
+
+      btnUser.textContent = isUserBlocked ? '✅ فتح الخاص لهذا العضو' : '🚫 إغلاق الخاص على هذا العضو';
+      btnAll.textContent = isAllClosed ? '🔓 فتح الخاص للجميع' : '🔒 إغلاق الخاص كامل';
+
+      if (isAllClosed) {
+        banner.textContent = '🔒 الخاص مغلق بالكامل حالياً لجميع الأعضاء.';
+        banner.classList.remove('hidden');
+        inp.disabled = true; sendBtn.disabled = true; sendBtn.classList.add('opacity-50');
+      } else if (isUserBlocked) {
+        banner.textContent = `🚫 تم إغلاق الخاص على (${targetName}) — لن يصلك منه رسائل.`;
+        banner.classList.remove('hidden');
+        inp.disabled = true; sendBtn.disabled = true; sendBtn.classList.add('opacity-50');
+      } else {
+        banner.classList.add('hidden');
+        inp.disabled = false; sendBtn.disabled = false; sendBtn.classList.remove('opacity-50');
+      }
+    }
+
+    async function loadDmHistory(targetUser) {
+      if (!sb || !targetUser.id) return;
+      try {
+        const pairFilter = `and(sender_id.eq.${state.currentUser.id},receiver_id.eq.${targetUser.id}),and(sender_id.eq.${targetUser.id},receiver_id.eq.${state.currentUser.id})`;
+        const { data } = await sb.from('direct_messages').select('*').or(pairFilter).order('created_at', { ascending: true }).limit(50);
+        if (data) {
+          state.dmHistory[targetUser.name] = data.map(d => ({
+            from: d.sender_id === state.currentUser.id ? 'me' : 'them',
+            text: d.text,
+            time: new Date(d.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+          }));
+          renderDmMessages();
+        }
+      } catch (e) {}
+    }
+
+    function subscribeGlobalDMs() {
+      if (!sb || state.dmChannel) return;
+      try {
+        state.dmChannel = sb
+          .channel('dm-' + state.currentUser.id)
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'direct_messages', filter: `receiver_id=eq.${state.currentUser.id}` }, payload => {
+            const d = payload.new;
+            if (state.dmClosedAll || state.dmBlockedUsers.includes(d.sender_name)) return;
+            state.dmHistory[d.sender_name] = state.dmHistory[d.sender_name] || [];
+            state.dmHistory[d.sender_name].push({
+              from: 'them',
+              text: d.text,
+              time: new Date(d.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+            });
+            addNotification('✉️', `رسالة خاصة جديدة من ${d.sender_name}`);
+            document.getElementById('dm-unread-badge').classList.remove('hidden');
+            playPing(780);
+            if (!document.getElementById('dm-modal').classList.contains('hidden') && state.activeDmUser.name === d.sender_name) {
+              renderDmMessages();
+            }
+          })
+          .subscribe();
+      } catch (e) {}
+    }
+
+    function openDmWith(userObj) {
+      state.activeDmUser = userObj;
+      document.getElementById('dm-target-name').textContent = userObj.name;
+      document.getElementById('dm-unread-badge').classList.add('hidden');
+      updateDmPrivacyUI();
+      loadDmHistory(userObj);
+      renderDmMessages();
+      document.getElementById('dm-modal').classList.remove('hidden');
+    }
+
+    function renderDmMessages() {
+      const box = document.getElementById('dm-messages');
+      const key = state.activeDmUser.name;
+      const list = state.dmHistory[key] || [];
+      box.innerHTML = list.length ? list.map(m => `
+        <div class="flex ${m.from === 'me' ? 'justify-start' : 'justify-end'}">
+          <div class="max-w-[80%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm shadow-xs ${
+            m.from === 'me' ? 'bg-sky-500 text-white rounded-br-none' : 'bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-bl-none'
+          }">
+            <p>${m.text}</p>
+            <div class="text-[9px] opacity-75 mt-0.5 text-left">${m.time}</div>
+          </div>
+        </div>
+      `).join('') : '<p class="text-xs text-center text-gray-400 py-8">ابدأ المحادثة الخاصة الآن...</p>';
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      renderRooms();
+      updateUserUI();
+      updateNotifUI();
+      fetchOnlineUsers();
+      subscribeGlobalDMs();
+
+      document.getElementById('emoji-grid').innerHTML = EMOJIS.map(e =>
+        `<button type="button" class="hover:bg-gray-100 dark:hover:bg-slate-700 rounded p-1 text-center" onclick="insertEmoji('${e}')">${e}</button>`
+      ).join('');
+
+      window.insertEmoji = function(e) {
+        const inp = document.getElementById('chat-input');
+        inp.value += e; inp.focus();
+        document.getElementById('emoji-picker').classList.add('hidden');
+      };
+
+      document.getElementById('btn-toggle-theme-dir').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        document.body.classList.toggle('dark-mode', state.darkMode);
+      });
+
+      document.getElementById('btn-open-profile-dir').addEventListener('click', openProfileModal);
+      document.getElementById('btn-owner-panel-dir').addEventListener('click', openOwnerPanel);
+      document.getElementById('btn-owner-panel-strip').addEventListener('click', openOwnerPanel);
+      document.getElementById('btn-open-owner-from-prof').addEventListener('click', () => {
+        document.getElementById('profile-modal').classList.add('hidden');
+        openOwnerPanel();
+      });
+      document.getElementById('btn-close-owner-panel').addEventListener('click', () => document.getElementById('owner-panel-modal').classList.add('hidden'));
+      document.getElementById('tab-owner-ranks').addEventListener('click', () => {
+        state.ownerTab = 'ranks';
+        document.getElementById('tab-owner-ranks').className = 'flex-1 py-2.5 border-b-2 border-amber-500 text-amber-600';
+        document.getElementById('tab-owner-reports').className = 'flex-1 py-2.5 text-gray-500';
+        renderOwnerPanelBody();
+      });
+      document.getElementById('tab-owner-reports').addEventListener('click', () => {
+        state.ownerTab = 'reports';
+        document.getElementById('tab-owner-reports').className = 'flex-1 py-2.5 border-b-2 border-rose-500 text-rose-600';
+        document.getElementById('tab-owner-ranks').className = 'flex-1 py-2.5 text-gray-500';
+        renderOwnerPanelBody();
+      });
+
+      document.getElementById('btn-open-login-header').addEventListener('click', () => openLoginModal('guest'));
+      document.getElementById('btn-hero-guest').addEventListener('click', () => openLoginModal('guest'));
+      document.getElementById('btn-hero-account').addEventListener('click', () => openLoginModal('member'));
+      document.getElementById('btn-hero-rules').addEventListener('click', () => {
+        openSideModal('قوانين الشات', `
+          <ul class="space-y-2 text-xs sm:text-sm list-disc pr-4 leading-relaxed">
+            <li>احترام جميع الأعضاء والزوار وعدم استخدام ألفاظ مسيئة.</li>
+            <li>يمنع نشر الروابط الإعلانية أو الترويج لمواقع خارجية.</li>
+            <li>الحفاظ على خصوصيتك وعدم مشاركة بياناتك الشخصية الحساسة.</li>
+          </ul>
+        `);
+      });
+      document.getElementById('btn-hero-vip').addEventListener('click', openRanksModal);
+
+      document.getElementById('room-search-input').addEventListener('input', renderRooms);
+      document.querySelectorAll('.room-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.room-filter-btn').forEach(b => {
+            b.classList.remove('bg-sky-500', 'text-white'); b.classList.add('bg-white', 'text-gray-700');
+          });
+          btn.classList.add('bg-sky-500', 'text-white'); btn.classList.remove('bg-white', 'text-gray-700');
+          state.roomFilter = btn.dataset.filter;
+          renderRooms();
+        });
+      });
+
+      // Left Sidebar
+      document.getElementById('tab-sidebar-kobar').addEventListener('click', () => {
+        state.sidebarTab = 'kobar';
+        document.getElementById('tab-sidebar-kobar').className = 'flex-1 py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-zinc-900 text-amber-300 transition';
+        document.getElementById('tab-sidebar-athreya').className = 'flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 transition';
+        renderLeftSidebar();
+      });
+      document.getElementById('tab-sidebar-athreya').addEventListener('click', () => {
+        state.sidebarTab = 'athreya';
+        document.getElementById('tab-sidebar-athreya').className = 'flex-1 py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-zinc-900 text-amber-300 transition';
+        document.getElementById('tab-sidebar-kobar').className = 'flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 transition';
+        renderLeftSidebar();
+      });
+      document.getElementById('btn-toggle-vip-sidebar').addEventListener('click', () => {
+        const sbEl = document.getElementById('left-vip-sidebar');
+        sbEl.classList.toggle('hidden'); sbEl.classList.toggle('flex'); sbEl.classList.toggle('absolute'); sbEl.classList.toggle('left-0'); sbEl.classList.toggle('top-0'); sbEl.classList.toggle('bottom-0');
+      });
+      document.getElementById('btn-close-left-sidebar').addEventListener('click', () => {
+        const sbEl = document.getElementById('left-vip-sidebar');
+        sbEl.classList.add('hidden'); sbEl.classList.remove('flex', 'absolute', 'left-0', 'top-0', 'bottom-0');
+      });
+
+      // Login modal
+      document.getElementById('btn-close-login-modal').addEventListener('click', () => document.getElementById('login-modal').classList.add('hidden'));
+      document.getElementById('tab-guest-login').addEventListener('click', () => openLoginModal('guest'));
+      document.getElementById('tab-member-login').addEventListener('click', () => openLoginModal('member'));
+
+      document.getElementById('guest-login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('input-guest-name').value.trim();
+        if (!name) return;
+        state.currentUser.name = name;
+        state.currentUser.gender = document.getElementById('input-guest-gender').value;
+        state.currentUser.age = document.getElementById('input-guest-age').value;
+        state.currentUser.rankId = 'guest';
+        state.currentUser.level = 1;
+        await syncUserToDB();
+        updateUserUI();
+        document.getElementById('login-modal').classList.add('hidden');
+        showToast(`أهلاً بك يا ${name}!`, 'success');
+        if (state.pendingRoomId) { const rid = state.pendingRoomId; state.pendingRoomId = null; enterRoom(rid); }
+      });
+
+      document.getElementById('member-login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('input-member-email').value.trim().toLowerCase();
+        const name = document.getElementById('input-member-name').value.trim();
+        const password = document.getElementById('input-member-pass').value;
+        if (!email || !name) return;
+
+        if (sb) {
+          try {
+            let { data, error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) {
+              const res = await sb.auth.signUp({ email, password });
+              if (res.data?.user) state.currentUser.id = res.data.user.id;
+            } else if (data?.user) {
+              state.currentUser.id = data.user.id;
+            }
+          } catch (err) {}
+        }
+
+        state.currentUser.email = email;
+        state.currentUser.name = name;
+        state.currentUser.isMember = true;
+
+        if (email === OWNER_EMAIL) {
+          state.currentUser.rankId = 'owner';
+          state.currentUser.level = 99;
+          state.currentUser.frame = 'frame-black-cup';
+          state.currentUser.color = '#18181b';
+          showToast('👑 مرحباً بصاحبة الشات! تم تفعيل الكأس الأسود المتوهج', 'success');
+        } else {
+          state.currentUser.rankId = 'member';
+          state.currentUser.level = 5;
+          showToast(`تم تسجيل الدخول بنجاح يا ${name} 💠`, 'success');
+        }
+
+        await syncUserToDB();
+        updateUserUI();
+        subscribeGlobalDMs();
+        document.getElementById('login-modal').classList.add('hidden');
+        if (state.pendingRoomId) { const rid = state.pendingRoomId; state.pendingRoomId = null; enterRoom(rid); }
+      });
+
+      // Profile Modal Events
+      document.getElementById('btn-close-profile-modal').addEventListener('click', () => document.getElementById('profile-modal').classList.add('hidden'));
+      document.getElementById('prof-input-name').addEventListener('input', updateProfilePreview);
+      document.getElementById('prof-font-family').addEventListener('change', updateProfilePreview);
+      document.getElementById('prof-font-size').addEventListener('change', updateProfilePreview);
+      document.getElementById('btn-remove-photo').addEventListener('click', () => { tempPhotoData = null; updateProfilePreview(); });
+      document.getElementById('profile-photo-upload').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => { tempPhotoData = ev.target.result; updateProfilePreview(); };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('btn-save-profile').addEventListener('click', async () => {
+        const newName = document.getElementById('prof-input-name').value.trim();
+        if (newName) state.currentUser.name = newName;
+        state.currentUser.bio = document.getElementById('prof-input-bio').value.trim();
+        state.currentUser.photo = tempPhotoData;
+        state.currentUser.frame = tempFrame;
+        state.currentUser.color = tempColor;
+        state.currentUser.textColor = tempTextColor;
+        state.currentUser.fontFamily = document.getElementById('prof-font-family').value;
+        state.currentUser.fontSize = document.getElementById('prof-font-size').value;
+
+        await syncUserToDB();
+        updateUserUI();
+        renderLeftSidebar();
+        document.getElementById('profile-modal').classList.add('hidden');
+        if (!document.getElementById('chat-view').classList.contains('hidden')) renderChatMessages();
+        showToast('تم حفظ تعديلات البروفايل بنجاح ✨', 'success');
+      });
+
+      // Chat Controls
+      document.getElementById('btn-send-msg').addEventListener('click', sendMessage);
+      document.getElementById('chat-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
+      document.getElementById('btn-cancel-reply').addEventListener('click', clearReply);
+      document.getElementById('btn-emoji-toggle').addEventListener('click', () => document.getElementById('emoji-picker').classList.toggle('hidden'));
+
+      document.getElementById('btn-voice-note').addEventListener('click', () => {
+        sendRoomPayload('chat', '🎤 رسالة صوتية (0:06) ▶ ılıllıılıllı');
+        playPing(520);
+      });
+
+      document.getElementById('btn-toggle-listen').addEventListener('click', () => {
+        state.listening = !state.listening;
+        document.getElementById('listen-label').textContent = state.listening ? 'إيقاف الاستماع' : 'فتح الاستماع';
+        showToast(state.listening ? 'تم فتح الاستماع للمايكات 🎧' : 'تم إغلاق الاستماع');
+      });
+
+      document.getElementById('btn-start-trivia').addEventListener('click', () => {
+        const t = TRIVIA_QUESTIONS[Math.floor(Math.random() * TRIVIA_QUESTIONS.length)];
+        sendRoomPayload('trivia', t.q, { question: t.q, options: t.options, answer: t.answer, solved: false });
+        playPing(760);
+      });
+
+      document.getElementById('btn-start-confession').addEventListener('click', () => {
+        const q = CONFESSION_QUESTIONS[Math.floor(Math.random() * CONFESSION_QUESTIONS.length)];
+        sendRoomPayload('confession', q);
+        playPing(700);
+      });
+
+      document.getElementById('btn-open-gifts').addEventListener('click', () => openGiftsModal('الجميع في الغرفة'));
+      document.getElementById('btn-open-news-strip').addEventListener('click', openNewsModal);
+      document.getElementById('btn-open-ranks').addEventListener('click', openRanksModal);
+      document.getElementById('btn-clear-chat-admin').addEventListener('click', async () => {
+        if (sb) {
+          try { await sb.from('room_messages').delete().eq('room_id', state.currentRoom.id); } catch (e) {}
+        }
+        state.messagesByRoom[state.currentRoom.id] = [
+          { id: 'cleared-' + Date.now(), type: 'topic', text: `🧹 تم تنظيف الغرفة بواسطة ${getRankObj(state.currentUser.rankId).name} (${state.currentUser.name}).` }
+        ];
+        renderChatMessages();
+        showToast('تم مسح الشات بصلاحيات الإدارة 🧹', 'success');
+      });
+
+      // Dropdown & Nav
+      document.getElementById('btn-room-menu').addEventListener('click', () => document.getElementById('room-dropdown-menu').classList.toggle('hidden'));
+      document.getElementById('menu-owner-panel').addEventListener('click', () => {
+        document.getElementById('room-dropdown-menu').classList.add('hidden');
+        openOwnerPanel();
+      });
+      document.getElementById('menu-profile-edit').addEventListener('click', () => {
+        document.getElementById('room-dropdown-menu').classList.add('hidden');
+        openProfileModal();
+      });
+      document.getElementById('menu-back-rooms').addEventListener('click', backToDirectory);
+      document.getElementById('btn-nav-rooms-top').addEventListener('click', backToDirectory);
+      document.getElementById('btn-bottom-rooms').addEventListener('click', backToDirectory);
+      document.getElementById('menu-news').addEventListener('click', () => { document.getElementById('room-dropdown-menu').classList.add('hidden'); openNewsModal(); });
+      document.getElementById('menu-leaderboard').addEventListener('click', () => { document.getElementById('room-dropdown-menu').classList.add('hidden'); openRanksModal(); });
+      document.getElementById('menu-vip').addEventListener('click', () => { document.getElementById('room-dropdown-menu').classList.add('hidden'); openRanksModal(); });
+
+      document.getElementById('btn-nav-refresh').addEventListener('click', () => { loadRoomHistoryAndSubscribe(state.currentRoom.id); fetchOnlineUsers(); showToast('تم تحديث المحادثة'); });
+      document.getElementById('btn-nav-live').addEventListener('click', () => showToast('لا يوجد بث فيديو مباشر حالياً في هذه الغرفة'));
+      document.getElementById('btn-nav-vip').addEventListener('click', openRanksModal);
+      document.getElementById('btn-nav-dm').addEventListener('click', () => openDmWith(state.activeDmUser));
+      document.getElementById('btn-nav-notifs').addEventListener('click', openNotificationsModal);
+      document.getElementById('btn-view-all-notifs-bar').addEventListener('click', openNotificationsModal);
+      document.getElementById('btn-my-profile').addEventListener('click', openProfileModal);
+
+      document.getElementById('btn-bottom-online').addEventListener('click', () => {
+        const list = state.onlineUsers.length ? state.onlineUsers : [state.currentUser];
+        openSideModal(`المتصلين (${list.length})`, list.map(u => `
+          <div class="flex items-center justify-between p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 cursor-pointer" onclick="document.getElementById('side-modal').classList.add('hidden'); openUserAction('${u.name.replace(/'/g, "\\'")}', ${u.level}, '${u.color}', '${u.rankId}', '${u.id}')">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full text-white flex items-center justify-center font-bold text-xs overflow-hidden ${u.frame || 'frame-none'}" style="background:${u.color}">${renderAvatarContent(u)}</div>
+              <div>
+                <div class="text-xs font-bold flex items-center gap-1">${u.rankId === 'owner' ? BLACK_CUP_SVG : getRankObj(u.rankId).badge} <span>${u.name}</span></div>
+                <div class="text-[10px] text-emerald-600">${getRankObj(u.rankId).name}</div>
+              </div>
+            </div>
+            <span class="text-[10px] bg-gray-200 dark:bg-slate-700 px-2 py-0.5 rounded-full font-bold">Lv.${u.level}</span>
+          </div>
+        `).join(''));
+      });
+
+      document.getElementById('btn-bottom-friends').addEventListener('click', () => {
+        const fList = state.onlineUsers.filter(u => state.friends.includes(u.name));
+        openSideModal('قائمة الأصدقاء', fList.length ? fList.map(u => `
+          <div class="flex items-center justify-between p-2 rounded-xl bg-gray-50 dark:bg-slate-800">
+            <span class="font-bold text-xs">${getRankObj(u.rankId).badge} ${u.name}</span>
+            <button onclick="document.getElementById('side-modal').classList.add('hidden'); openDmWith({id:'${u.id}', name:'${u.name}'})" class="px-2.5 py-1 bg-sky-500 text-white rounded-lg text-[11px] font-bold">مراسلة</button>
+          </div>
+        `).join('') : '<p class="text-xs text-gray-500 text-center py-4">اضغط على أي عضو ثم "إضافة صديق" ليظهر هنا.</p>');
+      });
+
+      document.getElementById('btn-bottom-register').addEventListener('click', () => openLoginModal('member'));
+      document.getElementById('btn-bottom-sound').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById('sound-label').textContent = state.soundEnabled ? 'الأصوات' : 'مكتوم';
+        showToast(state.soundEnabled ? 'تم تشغيل أصوات التنبيهات 🔊' : 'تم كتم الأصوات 🔇');
+      });
+
+      document.getElementById('btn-bottom-settings').addEventListener('click', () => {
+        openSideModal('إعدادات الشات والخصوصية', `
+          <div class="space-y-3 text-xs sm:text-sm">
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 dark:bg-slate-800 cursor-pointer">
+              <span class="font-bold">🔒 إغلاق الخاص بالكامل</span>
+              <input type="checkbox" ${state.dmClosedAll ? 'checked' : ''} onchange="state.dmClosedAll = this.checked;" class="w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 dark:bg-slate-800 cursor-pointer">
+              <span class="font-bold">الوضع الليلي (Dark Mode)</span>
+              <input type="checkbox" ${state.darkMode ? 'checked' : ''} onchange="state.darkMode = this.checked; document.body.classList.toggle('dark-mode', state.darkMode);" class="w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 dark:bg-slate-800 cursor-pointer">
+              <span class="font-bold">أصوات الإشعارات</span>
+              <input type="checkbox" ${state.soundEnabled ? 'checked' : ''} onchange="state.soundEnabled = this.checked;" class="w-4 h-4" />
+            </label>
+          </div>
+        `);
+      });
+
+      document.getElementById('btn-bottom-radio').addEventListener('click', () => document.getElementById('radio-bar').classList.toggle('hidden'));
+      document.getElementById('btn-radio-close').addEventListener('click', () => document.getElementById('radio-bar').classList.add('hidden'));
+      document.getElementById('btn-radio-play').addEventListener('click', () => {
+        state.radioPlaying = !state.radioPlaying;
+        document.getElementById('btn-radio-play').textContent = state.radioPlaying ? 'إيقاف ⏸' : 'تشغيل ▶';
+        showToast(state.radioPlaying ? 'جاري تشغيل راديو شات العرب 🎵' : 'تم إيقاف الراديو');
+      });
+
+      document.getElementById('btn-close-side-modal').addEventListener('click', () => document.getElementById('side-modal').classList.add('hidden'));
+
+      // User Action Modal
+      document.getElementById('uam-btn-close').addEventListener('click', () => document.getElementById('user-action-modal').classList.add('hidden'));
+      document.getElementById('uam-btn-mention').addEventListener('click', () => {
+        const name = state.selectedUserForAction.name;
+        document.getElementById('user-action-modal').classList.add('hidden');
+        mentionUser(name);
+      });
+      document.getElementById('uam-btn-dm').addEventListener('click', () => {
+        document.getElementById('user-action-modal').classList.add('hidden');
+        openDmWith(state.selectedUserForAction);
+      });
+      document.getElementById('uam-btn-block-dm').addEventListener('click', () => {
+        const name = state.selectedUserForAction.name;
+        const idx = state.dmBlockedUsers.indexOf(name);
+        if (idx === -1) { state.dmBlockedUsers.push(name); showToast(`🚫 تم إغلاق الخاص على ${name}`, 'warn'); }
+        else { state.dmBlockedUsers.splice(idx, 1); showToast(`✅ تم فتح الخاص لـ ${name}`, 'success'); }
+        document.getElementById('user-action-modal').classList.add('hidden');
+      });
+      document.getElementById('uam-btn-gift').addEventListener('click', () => {
+        document.getElementById('user-action-modal').classList.add('hidden');
+        openGiftsModal(state.selectedUserForAction.name);
+      });
+      document.getElementById('uam-btn-friend').addEventListener('click', () => {
+        const name = state.selectedUserForAction.name;
+        if (!state.friends.includes(name)) state.friends.push(name);
+        document.getElementById('user-action-modal').classList.add('hidden');
+        showToast(`تمت إضافة ${name} إلى قائمة الأصدقاء 🤝`, 'success');
+      });
+      document.getElementById('uam-btn-mute').addEventListener('click', () => {
+        const name = state.selectedUserForAction.name;
+        if (!state.mutedUsers.includes(name)) state.mutedUsers.push(name);
+        document.getElementById('user-action-modal').classList.add('hidden');
+        renderChatMessages();
+        showToast(`تم كتم رسائل ${name}`, 'warn');
+      });
+
+      // DM Modal & Privacy Controls
+      document.getElementById('btn-close-dm').addEventListener('click', () => document.getElementById('dm-modal').classList.add('hidden'));
+      document.getElementById('btn-dm-block-user').addEventListener('click', () => {
+        const name = state.activeDmUser.name;
+        const idx = state.dmBlockedUsers.indexOf(name);
+        if (idx === -1) { state.dmBlockedUsers.push(name); showToast(`🚫 تم إغلاق الخاص على ${name}`, 'warn'); }
+        else { state.dmBlockedUsers.splice(idx, 1); showToast(`✅ تم فتح الخاص لـ ${name}`, 'success'); }
+        updateDmPrivacyUI();
+      });
+      document.getElementById('btn-dm-close-all').addEventListener('click', () => {
+        state.dmClosedAll = !state.dmClosedAll;
+        showToast(state.dmClosedAll ? '🔒 تم إغلاق الخاص بالكامل' : '🔓 تم فتح الخاص للجميع', state.dmClosedAll ? 'warn' : 'success');
+        updateDmPrivacyUI();
+      });
+      document.getElementById('btn-dm-report').addEventListener('click', () => {
+        reportMessage(state.activeDmUser.name, 'بلاغ عن محادثة خاصة');
+      });
+
+      document.getElementById('dm-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (state.dmClosedAll || state.dmBlockedUsers.includes(state.activeDmUser.name)) return;
+        const inp = document.getElementById('dm-input');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        const key = state.activeDmUser.name;
+        state.dmHistory[key] = state.dmHistory[key] || [];
+        state.dmHistory[key].push({ from: 'me', text: txt, time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) });
+        inp.value = '';
+        renderDmMessages();
+        playPing(740);
+
+        if (sb && state.activeDmUser.id) {
+          try {
+            await sb.from('direct_messages').insert({
+              sender_id: state.currentUser.id,
+              sender_name: state.currentUser.name,
+              receiver_id: state.activeDmUser.id,
+              text: txt
+            });
+          } catch (err) {}
+        }
+      });
+    });
+  </script>
+</body>
+</html>

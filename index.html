@@ -62,6 +62,14 @@
     .chat-msg-row { transition: background-color 0.12s ease; }
     .chat-msg-row:hover { background-color: rgba(0, 0, 0, 0.03); }
     .dark-mode .chat-msg-row:hover { background-color: rgba(255, 255, 255, 0.04); }
+
+    .hex-badge {
+      width: 34px; height: 38px;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 14px; position: relative;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -493,9 +501,9 @@
     </div>
   </div>
 
-  <!-- 2. Profile Customization Modal (Tabbed & Polished) -->
+  <!-- 2. Profile Customization Modal (Tabbed & Polished with Cover + Front Photo) -->
   <div id="profile-modal" class="hidden fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden surface-card">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden surface-card">
       <div class="bg-[#18191c] text-white px-5 py-3.5 flex items-center justify-between">
         <h3 class="font-extrabold text-base">✨ إعدادات البروفايل والحساب</h3>
         <button id="btn-close-profile-modal" class="p-1 hover:bg-white/15 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -503,7 +511,7 @@
 
       <!-- Profile Tabs -->
       <div class="flex border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 text-xs font-bold">
-        <button id="ptab-look" type="button" class="flex-1 py-2.5 border-b-2 border-sky-500 text-sky-600">🖼️ الصورة والإطار</button>
+        <button id="ptab-look" type="button" class="flex-1 py-2.5 border-b-2 border-sky-500 text-sky-600">🖼️ الصور والإطار</button>
         <button id="ptab-font" type="button" class="flex-1 py-2.5 text-gray-500">🎨 الخط والألوان</button>
         <button id="ptab-sec" type="button" class="flex-1 py-2.5 text-gray-500">🔐 الأمان</button>
       </div>
@@ -515,40 +523,67 @@
               <svg width="26" height="26" viewBox="0 0 24 24" fill="#111827" stroke="#fbbf24" stroke-width="1.8"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
             </span>
             <div>
-              <div class="text-xs font-extrabold text-amber-300">أنتِ صاحبة الشات (الأونر) 👑</div>
-              <div class="text-[10px] text-gray-300">الكأس الأسود المتوهج وكل الصلاحيات مفعلة</div>
+              <div class="text-xs font-extrabold text-amber-300">أنتِ الأونر الوحيد في الشات 👑</div>
+              <div class="text-[10px] text-gray-300">روبي لا نهائي (∞) وكل الصلاحيات مفعلة</div>
             </div>
           </div>
           <button id="btn-open-owner-from-prof" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-zinc-950 font-extrabold text-[11px]">لوحة الأونر</button>
         </div>
 
-        <!-- Live Preview -->
-        <div class="flex flex-col items-center text-center bg-gray-50 dark:bg-slate-800 p-3.5 rounded-2xl border border-gray-200 dark:border-slate-700">
-          <div id="prof-preview-avatar" class="w-20 h-20 rounded-full bg-sky-500 text-white text-3xl font-extrabold flex items-center justify-center overflow-hidden mb-2 frame-none">ز</div>
-          <div id="prof-preview-name" class="font-extrabold text-base flex items-center gap-1.5">زائر</div>
-          <div id="prof-preview-rank" class="text-xs font-bold text-amber-600 mt-0.5">👤 زائر • المستوى 1</div>
-          <div id="prof-preview-msg" class="mt-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 text-xs">معاينة خط رسائلك في الشات ✨</div>
+        <!-- Live Preview with Cover + Front Avatar -->
+        <div class="rounded-2xl border border-gray-200 dark:border-slate-700 overflow-hidden bg-gray-50 dark:bg-slate-800">
+          <div id="prof-preview-cover" class="h-24 w-full bg-gradient-to-r from-slate-900 via-indigo-900 to-sky-800 bg-cover bg-center relative">
+            <div class="absolute inset-0 bg-black/30"></div>
+            <span class="absolute top-2 right-2 text-[10px] bg-black/50 text-white px-2 py-0.5 rounded-full">معاينة الغلاف والأمامية</span>
+          </div>
+          <div class="flex flex-col items-center text-center px-3.5 pb-3.5 -mt-10 relative z-10">
+            <div id="prof-preview-avatar" class="w-20 h-20 rounded-full bg-sky-500 text-white text-3xl font-extrabold flex items-center justify-center overflow-hidden mb-2 border-2 border-white shadow-lg frame-none">ز</div>
+            <div id="prof-preview-name" class="font-extrabold text-base flex items-center gap-1.5">زائر</div>
+            <div id="prof-preview-rank" class="text-xs font-bold text-amber-600 mt-0.5">👤 زائر • المستوى 1</div>
+            <div id="prof-preview-msg" class="mt-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 text-xs">معاينة خط رسائلك في الشات ✨</div>
+          </div>
         </div>
 
         <!-- TAB 1: Look & Frame -->
         <div id="psec-look" class="space-y-3">
+          <div class="grid grid-cols-1 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold mb-1">📷 الصورة الأمامية (الأفاتار)</label>
+              <div class="flex items-center gap-2">
+                <label class="flex-1 cursor-pointer bg-sky-50 hover:bg-sky-100 dark:bg-slate-800 border border-dashed border-sky-400 text-sky-700 rounded-xl py-2 px-3 text-xs font-bold text-center">
+                  ارفع الصورة الأمامية
+                  <input id="profile-photo-upload" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="btn-remove-photo" type="button" class="px-3 py-2 bg-gray-100 dark:bg-slate-700 rounded-xl text-xs font-bold">إزالة</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">🖼️ الصورة الخلفية (الغلاف)</label>
+              <div class="flex items-center gap-2">
+                <label class="flex-1 cursor-pointer bg-purple-50 hover:bg-purple-100 dark:bg-slate-800 border border-dashed border-purple-400 text-purple-700 rounded-xl py-2 px-3 text-xs font-bold text-center">
+                  ارفع الصورة الخلفية
+                  <input id="profile-cover-upload" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="btn-remove-cover" type="button" class="px-3 py-2 bg-gray-100 dark:bg-slate-700 rounded-xl text-xs font-bold">إزالة</button>
+              </div>
+            </div>
+          </div>
+
           <div>
             <label class="block text-xs font-bold mb-1.5">اختر إطار خاص للأفاتار</label>
             <div id="frame-options" class="grid grid-cols-3 gap-2 text-xs"></div>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1.5">صورة البروفايل</label>
-            <div class="flex items-center gap-2">
-              <label class="flex-1 cursor-pointer bg-sky-50 hover:bg-sky-100 dark:bg-slate-800 border border-dashed border-sky-400 text-sky-700 rounded-xl py-2.5 px-3 text-xs font-bold text-center">
-                📷 ارفع صورة من جهازك
-                <input id="profile-photo-upload" type="file" accept="image/*" class="hidden" />
-              </label>
-              <button id="btn-remove-photo" type="button" class="px-3 py-2.5 bg-gray-100 dark:bg-slate-700 rounded-xl text-xs font-bold">إزالة</button>
-            </div>
-          </div>
+
           <div class="grid grid-cols-1 gap-2">
             <input id="prof-input-name" type="text" dir="rtl" lang="ar" maxlength="20" placeholder="الاسم المستعار" class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-sm" />
             <input id="prof-input-bio" type="text" dir="rtl" lang="ar" maxlength="60" placeholder="البايو / الحالة..." class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-sm" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="prof-input-country" type="text" dir="rtl" lang="ar" maxlength="25" placeholder="البلد (مثال: مصر)" class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs" />
+              <select id="prof-input-gender" class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs font-bold">
+                <option value="ذكر">ذكر</option>
+                <option value="أنثى">أنثى</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -630,52 +665,141 @@
     </div>
   </div>
 
-  <!-- 5. Full Member Profile Modal (3rby.chat / CodyChat style) -->
-  <div id="user-action-modal" class="hidden fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden surface-card text-center">
-      <div class="h-24 bg-gradient-to-r from-slate-900 via-indigo-900 to-blue-800 relative shrink-0">
-        <span class="absolute top-2.5 right-3 text-xs font-extrabold text-white/90">🪪 الملف الشخصي</span>
-        <button id="uam-btn-close" class="absolute top-2 left-2 bg-black/40 text-white p-1.5 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+  <!-- 5. Full Member Profile Modal (3rby.chat Cover + Front Avatar + Info Table Style) -->
+  <div id="user-action-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden surface-card text-center">
+      <!-- Top Cover Banner -->
+      <div id="uam-cover" class="relative shrink-0 bg-gradient-to-b from-slate-800 via-slate-900 to-zinc-900 bg-cover bg-center text-white pt-3 pb-4 px-3">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px]"></div>
+
+        <!-- Top Controls Row -->
+        <div class="relative z-10 flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <button id="uam-btn-close" class="w-7 h-7 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+            <button id="uam-btn-quick-cmds" class="w-7 h-7 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center" title="الأوامر"><i data-lucide="menu" class="w-4 h-4"></i></button>
+            <button id="uam-btn-flag-top" class="w-7 h-7 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center" title="إبلاغ"><i data-lucide="flag" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs font-extrabold">
+            <button id="uam-btn-like" class="flex items-center gap-1 bg-black/50 hover:bg-black/70 px-2.5 py-1 rounded-full">
+              <span id="uam-likes-count">0</span>
+              <span class="w-5 h-5 rounded-full bg-sky-500 flex items-center justify-center text-[11px]">👍</span>
+            </button>
+            <button id="uam-btn-star" class="flex items-center gap-1 bg-black/50 hover:bg-black/70 px-2.5 py-1 rounded-full">
+              <span id="uam-stars-count">0</span>
+              <span class="w-5 h-5 rounded-full bg-amber-400 text-zinc-900 flex items-center justify-center text-[11px]">⭐</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Centered Front Avatar + Online Dot + Name + 3 Colored Buttons -->
+        <div class="relative z-10 flex flex-col items-center">
+          <div class="relative mb-2">
+            <div id="uam-avatar" class="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-extrabold text-white shadow-xl overflow-hidden bg-sky-500 border-2 border-white">م</div>
+            <span class="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white"></span>
+          </div>
+          <div id="uam-rank-badge" class="text-[11px] font-bold text-gray-200 flex items-center gap-1 mb-0.5">🛡️ عضو</div>
+          <h4 id="uam-name" class="font-extrabold text-lg text-white flex items-center justify-center gap-1">اسم العضو</h4>
+          <p id="uam-bio" class="text-[11px] text-gray-200 mb-3 line-clamp-1">أهلاً بكم في شات سهر العرب ✨</p>
+
+          <div class="flex items-center justify-center gap-2">
+            <button id="uam-btn-dm" class="px-3.5 py-1.5 bg-sky-500 hover:bg-sky-600 text-white rounded-lg text-xs font-extrabold flex items-center gap-1 shadow">💬 رسالة</button>
+            <button id="uam-btn-block-dm" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-extrabold flex items-center gap-1 shadow">🚫 تجاهل</button>
+            <button id="uam-btn-report" class="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-extrabold flex items-center gap-1 shadow">🚩 إبلاغ</button>
+          </div>
+        </div>
       </div>
 
-      <div class="px-4 pb-4 -mt-10 overflow-y-auto custom-scroll flex-1">
-        <div id="uam-avatar" class="w-20 h-20 rounded-full mx-auto mb-2 flex items-center justify-center text-2xl font-extrabold text-white shadow-xl overflow-hidden bg-sky-500 frame-gold">م</div>
-        <h4 id="uam-name" class="font-extrabold text-lg flex items-center justify-center gap-1">اسم العضو</h4>
-        <p id="uam-bio" class="text-xs text-gray-500 dark:text-slate-400 mb-2.5">"أهلاً بكم في شات سهر العرب ✨"</p>
+      <!-- Profile Tabs: المعلومات | الأوامر -->
+      <div class="flex items-center justify-center gap-3 py-2 border-b border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold shrink-0">
+        <button id="uam-tab-info" type="button" class="px-4 py-1.5 rounded-lg bg-gray-100 dark:bg-slate-800 text-slate-900 dark:text-white">المعلومات</button>
+        <button id="uam-tab-cmds" type="button" class="px-4 py-1.5 rounded-lg text-gray-500 hover:bg-gray-50 dark:hover:bg-slate-800">⚡ الأوامر</button>
+      </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-1.5 mb-3 text-[10px] font-bold">
-          <span id="uam-meta" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">المستوى 1</span>
-          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">🌍 مصر</span>
-          <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">👁️ 44 مشاهدة</span>
-          <span id="uam-pill-likes" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">❤️ 3 إعجاب</span>
+      <!-- Scrollable Body -->
+      <div class="p-4 overflow-y-auto custom-scroll flex-1 text-right">
+        <!-- TAB 1: المعلومات (Row-by-row matching screenshot) -->
+        <div id="uam-sec-info" class="space-y-2.5 text-xs">
+          <div class="pb-2 border-b border-gray-100 dark:border-slate-800">
+            <div class="font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">🔑 رابط الملف الشخصي</div>
+            <div id="uam-info-link" class="text-[11px] text-amber-600 font-bold break-all mt-0.5" dir="ltr">https://nm4115818-cmyk.github.io/arab_-chat-/</div>
+          </div>
+          <div class="pb-2 border-b border-gray-100 dark:border-slate-800">
+            <div class="font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">⚧️ الجنس</div>
+            <div id="uam-info-gender" class="text-[11px] text-gray-500 mt-0.5">ذكر</div>
+          </div>
+          <div class="pb-2 border-b border-gray-100 dark:border-slate-800">
+            <div class="font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">🌍 البلد</div>
+            <div id="uam-info-country" class="text-[11px] text-gray-500 mt-0.5">مصر</div>
+          </div>
+          <div class="pb-2 border-b border-gray-100 dark:border-slate-800">
+            <div class="font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">🔤 اللغة</div>
+            <div class="text-[11px] text-gray-500 mt-0.5">Arabic</div>
+          </div>
+          <div class="pb-2 border-b border-gray-100 dark:border-slate-800">
+            <div class="font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">👤 تاريخ الإنضمام</div>
+            <div id="uam-info-joined" class="text-[11px] text-gray-500 mt-0.5">2026-12-07</div>
+          </div>
+          <div class="pb-2 border-b border-gray-100 dark:border-slate-800">
+            <div class="font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">🏠 الغرفة الحالية</div>
+            <div id="uam-info-room" class="text-[11px] text-gray-500 mt-0.5">الغرفة | العامة</div>
+          </div>
+          <div class="pb-2 border-b border-gray-100 dark:border-slate-800">
+            <div class="font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">👁️ آخر تواجد</div>
+            <div id="uam-info-lastseen" class="text-[11px] text-amber-600 font-bold mt-0.5">الآن / شات سهر العرب</div>
+          </div>
+          <div class="pb-2 border-b border-gray-100 dark:border-slate-800">
+            <div class="font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">💎 روبي</div>
+            <div id="uam-stat-coins" class="text-[11px] text-gray-600 dark:text-gray-300 font-bold mt-0.5">500</div>
+          </div>
+          <div class="pb-2 border-b border-gray-100 dark:border-slate-800">
+            <div class="font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">🪙 النقاط</div>
+            <div id="uam-stat-points" class="text-[11px] text-gray-600 dark:text-gray-300 font-bold mt-0.5">1200</div>
+          </div>
+          <div class="pb-2 border-b border-gray-100 dark:border-slate-800">
+            <div class="font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">💬 نقاط التفاعل</div>
+            <div id="uam-stat-msgs" class="text-[11px] text-gray-600 dark:text-gray-300 font-bold mt-0.5">0</div>
+          </div>
+
+          <!-- Hexagonal Achievement Badges Row -->
+          <div class="pt-2 flex items-center justify-center gap-2 flex-wrap">
+            <div class="relative"><div class="hex-badge bg-pink-600">💠</div><span id="uam-hb-1" class="absolute -bottom-1 -right-1 bg-zinc-900 text-white text-[9px] font-bold px-1 rounded-full">1</span></div>
+            <div class="relative"><div class="hex-badge bg-amber-400">👑</div><span id="uam-hb-2" class="absolute -bottom-1 -right-1 bg-zinc-900 text-white text-[9px] font-bold px-1 rounded-full">1</span></div>
+            <div class="relative"><div class="hex-badge bg-indigo-600">👥</div><span id="uam-hb-3" class="absolute -bottom-1 -right-1 bg-zinc-900 text-white text-[9px] font-bold px-1 rounded-full">1</span></div>
+            <div class="relative"><div class="hex-badge bg-emerald-500">👍</div><span id="uam-hb-4" class="absolute -bottom-1 -right-1 bg-zinc-900 text-white text-[9px] font-bold px-1 rounded-full">1</span></div>
+            <div class="relative"><div class="hex-badge bg-sky-500">💬</div><span id="uam-hb-5" class="absolute -bottom-1 -right-1 bg-zinc-900 text-white text-[9px] font-bold px-1 rounded-full">1</span></div>
+            <div class="relative"><div class="hex-badge bg-rose-600">⚡</div><span id="uam-hb-6" class="absolute -bottom-1 -right-1 bg-zinc-900 text-white text-[9px] font-bold px-1 rounded-full">1</span></div>
+          </div>
         </div>
 
-        <div class="grid grid-cols-4 gap-1.5 mb-2">
-          <button id="uam-btn-dm" class="py-2 bg-sky-500 text-white rounded-xl text-[11px] font-bold">✉️ خاص</button>
-          <button id="uam-btn-like" class="py-2 bg-rose-50 text-rose-600 border border-rose-200 rounded-xl text-[11px] font-bold">❤️ إعجاب</button>
-          <button id="uam-btn-nudge" class="py-2 bg-gray-100 dark:bg-slate-800 rounded-xl text-[11px] font-bold">👋 نكز</button>
-          <button id="uam-btn-gift" class="py-2 bg-amber-500 text-white rounded-xl text-[11px] font-bold">🎁 إهداء</button>
-        </div>
+        <!-- TAB 2: الأوامر (Member & Owner Controls) -->
+        <div id="uam-sec-cmds" class="hidden space-y-2.5 text-center">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="uam-btn-mention" class="py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold">@ منشن في الغرفة</button>
+            <button id="uam-btn-gift" class="py-2 bg-amber-500 text-white rounded-xl text-xs font-bold">🎁 إهداء هدية</button>
+            <button id="uam-btn-friend" class="py-2 bg-emerald-500 text-white rounded-xl text-xs font-bold">🤝 إضافة صديق</button>
+            <button id="uam-btn-nudge" class="py-2 bg-gray-100 dark:bg-slate-800 rounded-xl text-xs font-bold">👋 نكز</button>
+            <button id="uam-btn-follow" class="col-span-2 py-2 bg-slate-200 dark:bg-slate-700 rounded-xl text-xs font-bold">+ متابعة العضو</button>
+          </div>
 
-        <div class="grid grid-cols-3 gap-1.5 mb-3">
-          <button id="uam-btn-mention" class="py-2 bg-indigo-600 text-white rounded-xl text-[11px] font-bold">@ منشن</button>
-          <button id="uam-btn-friend" class="py-2 bg-emerald-500 text-white rounded-xl text-[11px] font-bold">🤝 إضافة صديق</button>
-          <button id="uam-btn-follow" class="py-2 bg-slate-200 dark:bg-slate-700 rounded-xl text-[11px] font-bold">+ متابعة</button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 text-right text-xs bg-gray-50 dark:bg-slate-800 p-3 rounded-xl border border-gray-200 dark:border-slate-700 mb-3">
-          <div><div class="text-[10px] text-gray-400">الرتبة</div><div id="uam-info-rank" class="font-extrabold">عضو</div></div>
-          <div><div class="text-[10px] text-gray-400">الرسائل / الهدايا</div><div class="font-extrabold"><span id="uam-stat-msgs">0</span> رسالة • <span id="uam-stat-gifts">0</span> هدية</div></div>
-          <div><div class="text-[10px] text-gray-400">ثروة الروبي</div><div id="uam-stat-coins" class="font-extrabold text-amber-500">500 💎</div></div>
-          <div><div class="text-[10px] text-gray-400">الحالة</div><div class="font-extrabold text-emerald-600">متصل الآن</div></div>
-        </div>
-
-        <!-- Moderation buttons: Ban for Admin/SuperAdmin/Owner; Mute & Device Ban for Owner ONLY -->
-        <div class="grid grid-cols-2 gap-2">
-          <button id="uam-btn-block-dm" class="py-2 bg-rose-600 text-white rounded-xl text-xs font-bold">🚫 إغلاق الخاص</button>
-          <button id="uam-btn-mute" class="hidden py-2 bg-amber-500 text-white rounded-xl text-xs font-bold">🔇 كتم (أونر)</button>
-          <button id="uam-btn-ban-admin" class="hidden py-2 bg-red-700 text-white rounded-xl text-xs font-bold">⛔ حظر العضو</button>
-          <button id="uam-btn-device-ban" class="hidden py-2 bg-zinc-950 text-amber-300 border border-amber-400 rounded-xl text-xs font-bold">📵 حظر الجهاز كامل</button>
+          <div id="uam-admin-box" class="hidden p-3 rounded-xl bg-zinc-950 text-white border border-amber-400/50 space-y-2 text-right">
+            <div class="text-xs font-extrabold text-amber-300">👑 أوامر الإدارة والأونر</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="uam-btn-mute" class="hidden py-2 bg-amber-500 text-zinc-950 rounded-xl text-xs font-extrabold">🔇 كتم العضو</button>
+              <button id="uam-btn-ban-admin" class="hidden py-2 bg-red-600 text-white rounded-xl text-xs font-extrabold">⛔ حظر العضو</button>
+              <button id="uam-btn-device-ban" class="hidden col-span-2 py-2 bg-rose-900 text-amber-200 border border-amber-400/50 rounded-xl text-xs font-extrabold">📵 حظر الجهاز بالكامل</button>
+            </div>
+            <div id="uam-owner-extras" class="hidden space-y-2 pt-2 border-t border-white/15">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold text-gray-300">الرتبة:</span>
+                <select id="uam-owner-rank-select" class="flex-1 px-2 py-1.5 rounded-lg bg-zinc-900 border border-white/20 text-xs font-bold text-white"></select>
+              </div>
+              <div class="flex gap-1.5">
+                <button id="uam-give-ruby-100" type="button" class="flex-1 py-1.5 bg-pink-600 rounded-lg text-[11px] font-extrabold">+100 روبي</button>
+                <button id="uam-give-ruby-500" type="button" class="flex-1 py-1.5 bg-amber-500 text-zinc-950 rounded-lg text-[11px] font-extrabold">+500 روبي</button>
+                <button id="uam-give-ruby-5000" type="button" class="flex-1 py-1.5 bg-emerald-500 text-zinc-950 rounded-lg text-[11px] font-extrabold">+5000 روبي</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -862,6 +986,11 @@
         fontSize: '14px',
         frame: 'frame-none',
         photo: null,
+        coverPhoto: null,
+        country: 'مصر',
+        joinDate: new Date().toISOString().slice(0, 10),
+        likes: 0,
+        stars: 0,
         bio: 'مستخدم جديد في شات سهر العرب'
       },
       currentRoom: ROOMS[0],
@@ -901,10 +1030,63 @@
       }
       const saved = localStorage.getItem('sahar_chat_user_v1');
       if (saved) state.currentUser = { ...state.currentUser, ...JSON.parse(saved) };
+      if ((state.currentUser.email || '').toLowerCase() === OWNER_EMAIL) {
+        state.currentUser.rankId = 'owner';
+        state.currentUser.level = 99;
+        state.currentUser.coins = 999999999;
+      } else if (state.currentUser.rankId === 'owner') {
+        state.currentUser.rankId = state.currentUser.isMember ? 'member' : 'guest';
+        state.currentUser.level = state.currentUser.isMember ? 10 : 1;
+      }
       const savedFriends = localStorage.getItem('sahar_chat_friends');
       if (savedFriends) state.friends = JSON.parse(savedFriends);
     } catch (e) {}
 
+    function formatCoins(u) {
+      if (u && u.rankId === 'owner') return '∞';
+      return Number(u?.coins ?? 500).toLocaleString();
+    }
+    function compressImageDataUrl(dataUrl, maxW = 480, maxH = 480, quality = 0.72) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxW || h > maxH) {
+            const ratio = Math.min(maxW / w, maxH / h);
+            w = Math.round(w * ratio); h = Math.round(h * ratio);
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+    function packBioWithMeta(u) {
+      const meta = {
+        dev: DEVICE_ID,
+        cover: u.coverPhoto || null,
+        country: u.country || 'مصر',
+        joinDate: u.joinDate || new Date().toISOString().slice(0, 10),
+        likes: u.likes || 0,
+        stars: u.stars || 0
+      };
+      return (u.bio || 'عضو في شات سهر العرب') + ' | ' + DEVICE_ID + '\n__META__' + JSON.stringify(meta);
+    }
+    function unpackBioAndMeta(rawBio) {
+      const raw = String(rawBio || '');
+      let cleanBio = raw;
+      let meta = {};
+      const mIdx = raw.indexOf('\n__META__');
+      if (mIdx !== -1) {
+        cleanBio = raw.slice(0, mIdx);
+        try { meta = JSON.parse(raw.slice(mIdx + 9)); } catch (e) {}
+      }
+      cleanBio = cleanBio.split(' | dev-')[0];
+      return { cleanBio, meta };
+    }
     function getRankObj(rankId) { return RANKS.find(r => r.id === rankId) || RANKS[0]; }
     function saveUserLocal() { try { localStorage.setItem('sahar_chat_user_v1', JSON.stringify(state.currentUser)); } catch (e) {} }
 
@@ -918,9 +1100,9 @@
           name: state.currentUser.name,
           gender: state.currentUser.gender,
           age: state.currentUser.age,
-          rank_id: state.currentUser.rankId,
-          level: state.currentUser.level,
-          coins: state.currentUser.coins,
+          rank_id: ((state.currentUser.email || '').toLowerCase() === OWNER_EMAIL) ? 'owner' : (state.currentUser.rankId === 'owner' ? 'member' : state.currentUser.rankId),
+          level: ((state.currentUser.email || '').toLowerCase() === OWNER_EMAIL) ? 99 : state.currentUser.level,
+          coins: ((state.currentUser.email || '').toLowerCase() === OWNER_EMAIL) ? 999999999 : state.currentUser.coins,
           msgs: state.currentUser.msgs,
           gifts: state.currentUser.gifts,
           color: state.currentUser.color,
@@ -929,7 +1111,7 @@
           font_size: state.currentUser.fontSize,
           frame: state.currentUser.frame,
           photo: state.currentUser.photo,
-          bio: state.currentUser.bio + ' | ' + DEVICE_ID,
+          bio: packBioWithMeta(state.currentUser),
           last_seen: new Date().toISOString()
         });
       } catch (e) {}
@@ -970,14 +1152,25 @@
       try {
         const { data } = await sb.from('chat_users').select('*').order('level', { ascending: false }).limit(60);
         if (data) {
-          state.onlineUsers = data.map(u => ({
-            id: u.id, email: u.email, name: u.name, gender: u.gender, age: u.age,
-            rankId: u.rank_id || 'guest', level: u.level || 1, coins: u.coins || 500,
-            msgs: u.msgs || 0, gifts: u.gifts || 0, banned: !!u.banned,
-            color: u.color || '#0ea5e9', textColor: u.text_color || '#1f2937',
-            fontFamily: u.font_family || 'Cairo', fontSize: u.font_size || '14px',
-            frame: u.frame || 'frame-none', photo: u.photo, bio: (u.bio || '').split(' | dev-')[0]
-          }));
+          state.onlineUsers = data.map(u => {
+            const { cleanBio, meta } = unpackBioAndMeta(u.bio);
+            const isRealOwner = (u.email || '').toLowerCase() === OWNER_EMAIL;
+            const safeRank = isRealOwner ? 'owner' : (u.rank_id === 'owner' ? 'member' : (u.rank_id || 'guest'));
+            return {
+              id: u.id, email: u.email, name: u.name, gender: u.gender || 'ذكر', age: u.age,
+              rankId: safeRank, level: isRealOwner ? 99 : (u.level || 1),
+              coins: isRealOwner ? 999999999 : (u.coins ?? 500),
+              msgs: u.msgs || 0, gifts: u.gifts || 0, banned: !!u.banned,
+              color: u.color || '#0ea5e9', textColor: u.text_color || '#1f2937',
+              fontFamily: u.font_family || 'Cairo', fontSize: u.font_size || '14px',
+              frame: u.frame || 'frame-none', photo: u.photo,
+              coverPhoto: meta.cover || null, country: meta.country || 'مصر',
+              joinDate: meta.joinDate || (u.created_at ? String(u.created_at).slice(0, 10) : '2026-12-07'),
+              likes: meta.likes || 0, stars: meta.stars || 0,
+              lastSeen: u.last_seen || '',
+              bio: cleanBio
+            };
+          });
 
           // Check Device Ban or Account Ban
           const deviceBanned = data.some(u => u.banned && (u.bio || '').includes(DEVICE_ID));
@@ -1024,7 +1217,7 @@
 
     function gainXP(amount) {
       state.currentUser.xp += amount;
-      state.currentUser.coins += amount * 5;
+      if (state.currentUser.rankId === 'owner') state.currentUser.coins = 999999999; else state.currentUser.coins += amount * 5;
       if (state.currentUser.xp >= 100) {
         state.currentUser.xp -= 100;
         if (state.currentUser.rankId !== 'owner') state.currentUser.level += 1;
@@ -1102,7 +1295,7 @@
 
       document.getElementById('dir-welcome-name').textContent = state.currentUser.name;
       document.getElementById('drawer-username').innerHTML = `${isOwner ? BLACK_CUP_SVG : rank.badge} ${state.currentUser.name}`;
-      document.getElementById('drawer-rank-ruby').textContent = `${rank.name} • 💎 ${state.currentUser.coins} روبي`;
+      document.getElementById('drawer-rank-ruby').textContent = `${rank.name} • 💎 ${formatCoins(state.currentUser)} روبي`;
 
       const avatarEl = document.getElementById('my-avatar-circle');
       avatarEl.className = `w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold overflow-hidden ${state.currentUser.frame}`;
@@ -1543,7 +1736,7 @@
                 </select>
               </div>
               <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-gray-200 dark:border-slate-700 text-[11px]">
-                <span class="font-bold text-amber-600">💎 ${(u.coins || 0).toLocaleString()} روبي • Lv.${u.level}</span>
+                <span class="font-bold text-amber-600">💎 ${formatCoins(u)} روبي • Lv.${u.level}</span>
                 <div class="flex gap-1">
                   <button onclick="ownerGiveRewards('${u.id}', 100, 0)" class="px-2 py-1 rounded bg-pink-600 text-white font-bold">+100 روبي</button>
                   <button onclick="ownerGiveRewards('${u.id}', 500, 2)" class="px-2 py-1 rounded bg-amber-500 text-white font-bold">+500 روبي و+2 لفل</button>
@@ -1563,7 +1756,8 @@
     }
 
     window.ownerSetRank = async function(userId, newRankId) {
-      if (state.currentUser.rankId !== 'owner') return;
+      if (state.currentUser.rankId !== 'owner' || (state.currentUser.email || '').toLowerCase() !== OWNER_EMAIL) return;
+      if (newRankId === 'owner') return;
       const rank = getRankObj(newRankId);
       if (sb) { try { await sb.from('chat_users').update({ rank_id: newRankId, level: rank.level }).eq('id', userId); } catch (e) {} }
       await fetchOnlineUsers();
@@ -1667,7 +1861,7 @@
             <div class="w-8 h-8 rounded-full text-white flex items-center justify-center font-bold text-xs overflow-hidden ${u.frame || 'frame-none'}" style="background:${u.color}">${renderAvatarContent(u)}</div>
             <div>
               <div class="text-xs font-extrabold">${u.rankId === 'owner' ? BLACK_CUP_SVG : getRankObj(u.rankId).badge} ${u.name}</div>
-              <div class="text-[10px] text-gray-500">${tab === 'athreya' ? `💎 ${(u.coins || 0)} روبي` : tab === 'active' ? `🔥 ${u.msgs || 0} رسالة` : `${getRankObj(u.rankId).name} • Lv.${u.level}`}</div>
+              <div class="text-[10px] text-gray-500">${tab === 'athreya' ? `💎 ${formatCoins(u)} روبي` : tab === 'active' ? `🔥 ${u.msgs || 0} رسالة` : `${getRankObj(u.rankId).name} • Lv.${u.level}`}</div>
             </div>
           </div>
         </div>
@@ -1774,7 +1968,7 @@
     }
 
     function openGiftsModal(targetName = 'الجميع في الغرفة') {
-      openSideModal(`🎁 هدايا لـ: ${targetName} (رصيدك: 💎 ${state.currentUser.coins})`, `
+      openSideModal(`🎁 هدايا لـ: ${targetName} (رصيدك: 💎 ${formatCoins(state.currentUser)})`, `
         <div class="grid grid-cols-2 gap-2.5">
           ${GIFTS.map(g => `
             <button onclick="sendGift('${g.id}', '${targetName.replace(/'/g, "\\'")}')" class="p-3 rounded-2xl border border-gray-200 dark:border-slate-700 hover:border-amber-400 flex flex-col items-center gap-1">
@@ -1789,6 +1983,15 @@
 
     window.sendGift = function(giftId, targetName) {
       const gift = GIFTS.find(g => g.id === giftId) || GIFTS[0];
+      if (state.currentUser.rankId !== 'owner') {
+        if ((state.currentUser.coins || 0) < gift.cost) {
+          showToast('رصيد الروبي لا يكفي لهذه الهدية', 'warn');
+          return;
+        }
+        state.currentUser.coins -= gift.cost;
+      } else {
+        state.currentUser.coins = 999999999;
+      }
       document.getElementById('side-modal').classList.add('hidden');
       launchGiftAnimation(gift.icon);
       state.currentUser.gifts = (state.currentUser.gifts || 0) + 1;
@@ -1797,11 +2000,17 @@
     };
 
     // Profile Modal
-    let tempPhotoData = null, tempFrame = 'frame-none', tempColor = '#0ea5e9', tempTextColor = '#1f2937';
+    let tempPhotoData = null, tempCoverData = null, tempFrame = 'frame-none', tempColor = '#0ea5e9', tempTextColor = '#1f2937';
     function openProfileModal() {
-      tempPhotoData = state.currentUser.photo; tempFrame = state.currentUser.frame; tempColor = state.currentUser.color; tempTextColor = state.currentUser.textColor || '#1f2937';
+      tempPhotoData = state.currentUser.photo;
+      tempCoverData = state.currentUser.coverPhoto || null;
+      tempFrame = state.currentUser.frame;
+      tempColor = state.currentUser.color;
+      tempTextColor = state.currentUser.textColor || '#1f2937';
       document.getElementById('prof-input-name').value = state.currentUser.name;
       document.getElementById('prof-input-bio').value = state.currentUser.bio || '';
+      document.getElementById('prof-input-country').value = state.currentUser.country || 'مصر';
+      document.getElementById('prof-input-gender').value = state.currentUser.gender || 'ذكر';
       document.getElementById('prof-font-family').value = state.currentUser.fontFamily || 'Cairo';
       document.getElementById('prof-font-size').value = state.currentUser.fontSize || '14px';
       openProfileModalPreviewOnly();
@@ -1821,45 +2030,84 @@
     function updateProfilePreview() {
       const rank = getRankObj(state.currentUser.rankId);
       const nameVal = document.getElementById('prof-input-name').value.trim() || state.currentUser.name;
+      const cov = document.getElementById('prof-preview-cover');
+      cov.style.backgroundImage = tempCoverData ? `url('${tempCoverData}')` : '';
       const av = document.getElementById('prof-preview-avatar');
-      av.className = `w-20 h-20 rounded-full text-white text-3xl font-extrabold flex items-center justify-center overflow-hidden mb-2 ${tempFrame}`;
+      av.className = `w-20 h-20 rounded-full text-white text-3xl font-extrabold flex items-center justify-center overflow-hidden mb-2 border-2 border-white shadow-lg ${tempFrame}`;
       av.style.background = tempColor;
       av.innerHTML = tempPhotoData ? `<img src="${tempPhotoData}" class="w-full h-full object-cover" />` : nameVal.charAt(0);
       document.getElementById('prof-preview-name').innerHTML = `${state.currentUser.rankId === 'owner' ? BLACK_CUP_SVG : ''} <span>${nameVal}</span>`;
       document.getElementById('prof-preview-name').style.color = tempColor;
-      document.getElementById('prof-preview-rank').textContent = `${rank.badge} ${rank.name} • Lv.${state.currentUser.level}`;
+      document.getElementById('prof-preview-rank').textContent = `${rank.badge} ${rank.name} • Lv.${state.currentUser.level} • 💎 ${formatCoins(state.currentUser)}`;
       const mp = document.getElementById('prof-preview-msg');
       mp.style.fontFamily = `'${document.getElementById('prof-font-family').value}', sans-serif`;
       mp.style.fontSize = document.getElementById('prof-font-size').value;
       mp.style.color = tempTextColor;
     }
 
+    function setUamTab(tab) {
+      const isInfo = tab === 'info';
+      document.getElementById('uam-tab-info').className = isInfo ? 'px-4 py-1.5 rounded-lg bg-gray-100 dark:bg-slate-800 text-slate-900 dark:text-white' : 'px-4 py-1.5 rounded-lg text-gray-500';
+      document.getElementById('uam-tab-cmds').className = !isInfo ? 'px-4 py-1.5 rounded-lg bg-gray-100 dark:bg-slate-800 text-slate-900 dark:text-white' : 'px-4 py-1.5 rounded-lg text-gray-500';
+      document.getElementById('uam-sec-info').classList.toggle('hidden', !isInfo);
+      document.getElementById('uam-sec-cmds').classList.toggle('hidden', isInfo);
+    }
+
     window.openUserAction = function(name, level, color, rankId = 'guest', id = '') {
       if (name === state.currentUser.name || (id && id === state.currentUser.id)) { openProfileModal(); return; }
-      const found = state.onlineUsers.find(u => u.id === id || u.name === name) || { id, name, level, color, rankId, bio: 'عضو في شات سهر العرب', msgs: 0, gifts: 0, coins: 500, frame: 'frame-none' };
+      const found = state.onlineUsers.find(u => u.id === id || u.name === name) || {
+        id: id || 'guest', name, level, color, rankId, bio: 'عضو في شات سهر العرب',
+        msgs: 0, gifts: 0, coins: 500, frame: 'frame-none', country: 'مصر', gender: 'ذكر',
+        joinDate: '2026-12-07', likes: 0, stars: 0, coverPhoto: null
+      };
       const rank = getRankObj(found.rankId || rankId);
       state.selectedUserForAction = found;
 
+      const cov = document.getElementById('uam-cover');
+      cov.style.backgroundImage = found.coverPhoto ? `url('${found.coverPhoto}')` : '';
+
       const av = document.getElementById('uam-avatar');
-      av.className = `w-20 h-20 rounded-full mx-auto mb-2 flex items-center justify-center text-2xl font-extrabold text-white shadow-xl overflow-hidden ${found.frame || 'frame-none'}`;
+      av.className = `w-20 h-20 rounded-full flex items-center justify-center text-2xl font-extrabold text-white shadow-xl overflow-hidden border-2 border-white ${found.frame || 'frame-none'}`;
       av.style.background = found.color || '#0284c7';
       av.innerHTML = renderAvatarContent(found);
 
-      document.getElementById('uam-name').innerHTML = `${found.rankId === 'owner' ? BLACK_CUP_SVG : rank.badge} ${found.name}`;
-      document.getElementById('uam-meta').textContent = `المستوى ${found.level}`;
-      document.getElementById('uam-info-rank').textContent = `${rank.badge} ${rank.name}`;
-      document.getElementById('uam-bio').textContent = `"${found.bio || 'عضو في شات سهر العرب'}"`;
-      document.getElementById('uam-stat-msgs').textContent = found.msgs || 0;
-      document.getElementById('uam-stat-gifts').textContent = found.gifts || 0;
-      document.getElementById('uam-stat-coins').textContent = `${(found.coins || 500).toLocaleString()} 💎`;
+      document.getElementById('uam-rank-badge').innerHTML = `${found.rankId === 'owner' ? BLACK_CUP_SVG : rank.badge} ${rank.name}`;
+      document.getElementById('uam-name').innerHTML = found.name;
+      document.getElementById('uam-bio').textContent = found.bio || 'عضو في شات سهر العرب ✨';
+      document.getElementById('uam-likes-count').textContent = found.likes || 0;
+      document.getElementById('uam-stars-count').textContent = found.stars || 0;
 
-      const isOwner = state.currentUser.rankId === 'owner';
+      document.getElementById('uam-info-link').textContent = `https://nm4115818-cmyk.github.io/arab_-chat-/#${found.id || 'member'}`;
+      document.getElementById('uam-info-gender').textContent = found.gender || 'ذكر';
+      document.getElementById('uam-info-country').textContent = found.country || 'مصر';
+      document.getElementById('uam-info-joined').textContent = found.joinDate || '2026-12-07';
+      document.getElementById('uam-info-room').textContent = state.currentRoom?.name || 'الغرفة | العامة';
+      document.getElementById('uam-info-lastseen').textContent = `${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })} ${new Date().toISOString().slice(0,10)} / شات سهر العرب`;
+      document.getElementById('uam-stat-coins').textContent = formatCoins(found);
+      document.getElementById('uam-stat-points').textContent = ((found.level || 1) * 1200 + (found.msgs || 0) * 15).toLocaleString();
+      document.getElementById('uam-stat-msgs').textContent = found.msgs || 0;
+
+      document.getElementById('uam-hb-1').textContent = found.level || 1;
+      document.getElementById('uam-hb-2').textContent = found.gifts || 0;
+      document.getElementById('uam-hb-3').textContent = found.stars || 0;
+      document.getElementById('uam-hb-4').textContent = found.likes || 0;
+      document.getElementById('uam-hb-5').textContent = found.msgs || 0;
+      document.getElementById('uam-hb-6').textContent = Math.max(1, (found.msgs || 0) + (found.gifts || 0));
+
+      const isOwner = state.currentUser.rankId === 'owner' && (state.currentUser.email || '').toLowerCase() === OWNER_EMAIL;
       const canBan = ['owner', 'super_admin', 'admin'].includes(state.currentUser.rankId);
+      document.getElementById('uam-admin-box').classList.toggle('hidden', !canBan || found.rankId === 'owner');
       document.getElementById('uam-btn-mute').classList.toggle('hidden', !isOwner);
       document.getElementById('uam-btn-device-ban').classList.toggle('hidden', !isOwner);
       document.getElementById('uam-btn-ban-admin').classList.toggle('hidden', !canBan || found.rankId === 'owner');
-      document.getElementById('uam-btn-block-dm').textContent = state.dmBlockedUsers.includes(found.name) ? '✅ فتح الخاص' : '🚫 إغلاق الخاص';
+      document.getElementById('uam-owner-extras').classList.toggle('hidden', !isOwner || found.rankId === 'owner');
 
+      if (isOwner) {
+        document.getElementById('uam-owner-rank-select').innerHTML = RANKS.filter(r => r.id !== 'owner').map(r => `<option value="${r.id}" ${found.rankId === r.id ? 'selected' : ''}>${r.badge} ${r.name} (Lv.${r.level})</option>`).join('');
+      }
+      document.getElementById('uam-btn-block-dm').textContent = state.dmBlockedUsers.includes(found.name) ? '✅ فتح الخاص' : '🚫 تجاهل';
+
+      setUamTab('info');
       document.getElementById('user-action-modal').classList.remove('hidden');
     };
 
@@ -2080,9 +2328,10 @@
         if (email === OWNER_EMAIL) {
           state.currentUser.rankId = 'owner';
           state.currentUser.level = 99;
+          state.currentUser.coins = 999999999;
           state.currentUser.frame = 'frame-black-cup';
           state.currentUser.color = '#18181b';
-          showToast('👑 مرحباً بك! تم تفعيل حسابك وصلاحياتك الكاملة', 'success');
+          showToast('👑 مرحباً بك! أنتِ الأونر الوحيد وروبيك لا نهائي ∞', 'success');
         } else {
           state.currentUser.rankId = 'member';
           state.currentUser.level = 10;
@@ -2115,17 +2364,26 @@
       document.getElementById('btn-remove-photo').addEventListener('click', () => { tempPhotoData = null; updateProfilePreview(); });
       document.getElementById('profile-photo-upload').addEventListener('change', (e) => {
         const f = e.target.files[0]; if (!f) return;
-        const r = new FileReader(); r.onload = (ev) => { tempPhotoData = ev.target.result; updateProfilePreview(); }; r.readAsDataURL(f);
+        const r = new FileReader(); r.onload = async (ev) => { tempPhotoData = await compressImageDataUrl(ev.target.result, 320, 320, 0.78); updateProfilePreview(); }; r.readAsDataURL(f);
+      });
+      document.getElementById('btn-remove-cover').addEventListener('click', () => { tempCoverData = null; updateProfilePreview(); });
+      document.getElementById('profile-cover-upload').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = async (ev) => { tempCoverData = await compressImageDataUrl(ev.target.result, 720, 400, 0.72); updateProfilePreview(); }; r.readAsDataURL(f);
       });
       document.getElementById('btn-save-profile').addEventListener('click', async () => {
         const nm = document.getElementById('prof-input-name').value.trim(); if (nm) state.currentUser.name = nm;
         state.currentUser.bio = document.getElementById('prof-input-bio').value.trim();
-        state.currentUser.photo = tempPhotoData; state.currentUser.frame = tempFrame; state.currentUser.color = tempColor; state.currentUser.textColor = tempTextColor;
+        state.currentUser.country = document.getElementById('prof-input-country').value.trim() || 'مصر';
+        state.currentUser.gender = document.getElementById('prof-input-gender').value || 'ذكر';
+        state.currentUser.photo = tempPhotoData;
+        state.currentUser.coverPhoto = tempCoverData;
+        state.currentUser.frame = tempFrame; state.currentUser.color = tempColor; state.currentUser.textColor = tempTextColor;
         state.currentUser.fontFamily = document.getElementById('prof-font-family').value; state.currentUser.fontSize = document.getElementById('prof-font-size').value;
         await syncUserToDB(); updateUserUI();
         document.getElementById('profile-modal').classList.add('hidden');
         if (!document.getElementById('chat-view').classList.contains('hidden')) renderChatMessages();
-        showToast('تم حفظ البروفايل ✨', 'success');
+        showToast('تم حفظ البروفايل والصور ✨', 'success');
       });
 
       // Owner Panel
@@ -2353,9 +2611,35 @@
 
       // User Action Modal buttons
       document.getElementById('uam-btn-close').addEventListener('click', () => document.getElementById('user-action-modal').classList.add('hidden'));
+      document.getElementById('uam-tab-info').addEventListener('click', () => setUamTab('info'));
+      document.getElementById('uam-tab-cmds').addEventListener('click', () => setUamTab('cmds'));
+      document.getElementById('uam-btn-quick-cmds').addEventListener('click', () => setUamTab('cmds'));
       document.getElementById('uam-btn-mention').addEventListener('click', () => { document.getElementById('user-action-modal').classList.add('hidden'); mentionUser(state.selectedUserForAction.name); });
       document.getElementById('uam-btn-dm').addEventListener('click', () => { document.getElementById('user-action-modal').classList.add('hidden'); openDmWith(state.selectedUserForAction); });
-      document.getElementById('uam-btn-like').addEventListener('click', () => { showToast(`❤️ أرسلت إعجاباً لـ ${state.selectedUserForAction.name}!`, 'success'); });
+      document.getElementById('uam-btn-like').addEventListener('click', () => {
+        const el = document.getElementById('uam-likes-count');
+        el.textContent = Number(el.textContent || 0) + 1;
+        showToast(`👍 أرسلت إعجاباً لـ ${state.selectedUserForAction.name}!`, 'success');
+      });
+      document.getElementById('uam-btn-star').addEventListener('click', () => {
+        const el = document.getElementById('uam-stars-count');
+        el.textContent = Number(el.textContent || 0) + 1;
+        showToast(`⭐ أرسلت نجمة لـ ${state.selectedUserForAction.name}!`, 'success');
+      });
+      const handleProfileReport = async () => {
+        const u = state.selectedUserForAction;
+        if (!u) return;
+        if (sb) { try { await sb.from('reports').insert({ reporter: state.currentUser.name, reported_user: u.name, message_text: 'إبلاغ على الملف الشخصي', room_name: state.currentRoom?.name || 'العامة' }); } catch (e) {} }
+        showToast(`🚩 تم إرسال البلاغ ضد ${u.name} للأونر`, 'warn');
+      };
+      document.getElementById('uam-btn-report').addEventListener('click', handleProfileReport);
+      document.getElementById('uam-btn-flag-top').addEventListener('click', handleProfileReport);
+      document.getElementById('uam-owner-rank-select').addEventListener('change', (e) => {
+        if (state.selectedUserForAction?.id) ownerSetRank(state.selectedUserForAction.id, e.target.value);
+      });
+      document.getElementById('uam-give-ruby-100').addEventListener('click', () => { if (state.selectedUserForAction?.id) ownerGiveRewards(state.selectedUserForAction.id, 100, 0); });
+      document.getElementById('uam-give-ruby-500').addEventListener('click', () => { if (state.selectedUserForAction?.id) ownerGiveRewards(state.selectedUserForAction.id, 500, 0); });
+      document.getElementById('uam-give-ruby-5000').addEventListener('click', () => { if (state.selectedUserForAction?.id) ownerGiveRewards(state.selectedUserForAction.id, 5000, 1); });
       document.getElementById('uam-btn-nudge').addEventListener('click', () => { document.getElementById('user-action-modal').classList.add('hidden'); sendRoomPayload('chat', `👋 قام بنكز @${state.selectedUserForAction.name}!`); });
       document.getElementById('uam-btn-follow').addEventListener('click', () => { showToast(`✅ بدأت متابعة ${state.selectedUserForAction.name}!`, 'success'); });
       document.getElementById('uam-btn-gift').addEventListener('click', () => { document.getElementById('user-action-modal').classList.add('hidden'); openGiftsModal(state.selectedUserForAction.name); });

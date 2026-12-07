@@ -701,10 +701,14 @@
           <h4 id="uam-name" class="font-extrabold text-lg text-white flex items-center justify-center gap-1">اسم العضو</h4>
           <p id="uam-bio" class="text-[11px] text-gray-200 mb-3 line-clamp-1">أهلاً بكم في شات سهر العرب ✨</p>
 
-          <div class="flex items-center justify-center gap-2">
+          <div id="uam-other-actions" class="flex items-center justify-center gap-2">
             <button id="uam-btn-dm" class="px-3.5 py-1.5 bg-sky-500 hover:bg-sky-600 text-white rounded-lg text-xs font-extrabold flex items-center gap-1 shadow">💬 رسالة</button>
             <button id="uam-btn-block-dm" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-extrabold flex items-center gap-1 shadow">🚫 تجاهل</button>
             <button id="uam-btn-report" class="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-extrabold flex items-center gap-1 shadow">🚩 إبلاغ</button>
+          </div>
+          <div id="uam-self-actions" class="hidden flex items-center justify-center gap-2">
+            <button id="uam-btn-edit-self" class="px-3.5 py-1.5 bg-sky-500 hover:bg-sky-600 text-white rounded-lg text-xs font-extrabold flex items-center gap-1 shadow">✏️ تعديل البروفايل والصور</button>
+            <button id="uam-btn-owner-self" class="hidden px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-zinc-950 rounded-lg text-xs font-extrabold flex items-center gap-1 shadow">👑 لوحة الأونر</button>
           </div>
         </div>
       </div>
@@ -2054,12 +2058,12 @@
     }
 
     window.openUserAction = function(name, level, color, rankId = 'guest', id = '') {
-      if (name === state.currentUser.name || (id && id === state.currentUser.id)) { openProfileModal(); return; }
-      const found = state.onlineUsers.find(u => u.id === id || u.name === name) || {
+      const isSelf = (name === state.currentUser.name || (id && id === state.currentUser.id));
+      const found = isSelf ? state.currentUser : (state.onlineUsers.find(u => u.id === id || u.name === name) || {
         id: id || 'guest', name, level, color, rankId, bio: 'عضو في شات سهر العرب',
         msgs: 0, gifts: 0, coins: 500, frame: 'frame-none', country: 'مصر', gender: 'ذكر',
         joinDate: '2026-12-07', likes: 0, stars: 0, coverPhoto: null
-      };
+      });
       const rank = getRankObj(found.rankId || rankId);
       state.selectedUserForAction = found;
 
@@ -2105,6 +2109,9 @@
       if (isOwner) {
         document.getElementById('uam-owner-rank-select').innerHTML = RANKS.filter(r => r.id !== 'owner').map(r => `<option value="${r.id}" ${found.rankId === r.id ? 'selected' : ''}>${r.badge} ${r.name} (Lv.${r.level})</option>`).join('');
       }
+      document.getElementById('uam-other-actions').classList.toggle('hidden', isSelf);
+      document.getElementById('uam-self-actions').classList.toggle('hidden', !isSelf);
+      document.getElementById('uam-btn-owner-self').classList.toggle('hidden', !(isSelf && isOwner));
       document.getElementById('uam-btn-block-dm').textContent = state.dmBlockedUsers.includes(found.name) ? '✅ فتح الخاص' : '🚫 تجاهل';
 
       setUamTab('info');
@@ -2519,7 +2526,7 @@
       document.getElementById('btn-top-kobar').addEventListener('click', () => openLeaderboardModal('kobar'));
       document.getElementById('btn-top-athreya').addEventListener('click', () => openLeaderboardModal('athreya'));
       document.getElementById('btn-nav-refresh').addEventListener('click', () => { loadRoomHistoryAndSubscribe(state.currentRoom.id); fetchOnlineUsers(); showToast('تم التحديث'); });
-      document.getElementById('btn-my-profile').addEventListener('click', openProfileModal);
+      document.getElementById('btn-my-profile').addEventListener('click', () => openUserAction(state.currentUser.name, state.currentUser.level, state.currentUser.color, state.currentUser.rankId, state.currentUser.id));
       document.getElementById('btn-nav-dm').addEventListener('click', () => {
         renderDmInboxDropdown();
         document.getElementById('dm-inbox-dropdown').classList.toggle('hidden');
@@ -2611,6 +2618,8 @@
 
       // User Action Modal buttons
       document.getElementById('uam-btn-close').addEventListener('click', () => document.getElementById('user-action-modal').classList.add('hidden'));
+      document.getElementById('uam-btn-edit-self').addEventListener('click', () => { document.getElementById('user-action-modal').classList.add('hidden'); openProfileModal(); });
+      document.getElementById('uam-btn-owner-self').addEventListener('click', () => { document.getElementById('user-action-modal').classList.add('hidden'); openOwnerPanel(); });
       document.getElementById('uam-tab-info').addEventListener('click', () => setUamTab('info'));
       document.getElementById('uam-tab-cmds').addEventListener('click', () => setUamTab('cmds'));
       document.getElementById('uam-btn-quick-cmds').addEventListener('click', () => setUamTab('cmds'));

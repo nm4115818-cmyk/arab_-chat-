@@ -412,6 +412,14 @@
       </div>
 
       <div class="flex items-center gap-3">
+        <button id="btn-bottom-bots" class="flex flex-col items-center hover:text-sky-400 transition">
+          <span>🤖</span>
+          <span>البوتات</span>
+        </button>
+        <button id="btn-bottom-sound" class="flex flex-col items-center hover:text-amber-400 transition">
+          <i data-lucide="volume-2" id="sound-icon" class="w-4 h-4"></i>
+          <span id="sound-label">الأصوات</span>
+        </button>
         <button id="btn-bottom-friends" class="flex flex-col items-center hover:text-emerald-400 transition">
           <i data-lucide="user-check" class="w-4 h-4"></i>
           <span>الأصدقاء</span>
@@ -583,8 +591,9 @@
           </div>
           <button id="btn-logout-prof" type="button" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-extrabold">🚪 تسجيل الخروج</button>
           <div class="p-3 rounded-xl border border-rose-200 bg-rose-50 dark:bg-rose-950/30 space-y-2">
-            <div class="text-xs font-extrabold text-rose-700 dark:text-rose-300">⚠️ منطقة الخطر</div>
-            <button id="btn-delete-account" type="button" class="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold">🗑️ حذف عضويتي نهائياً</button>
+            <div class="text-xs font-extrabold text-rose-700 dark:text-rose-300">⚠️ حذف العضوية (يستغرق 7 أيام)</div>
+            <input id="prof-delete-pass" type="password" placeholder="اكتب كلمة المرور للتأكيد..." class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-white dark:bg-slate-900 text-xs" />
+            <button id="btn-delete-account" type="button" class="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold">🗑️ طلب حذف العضوية (خلال 7 أيام)</button>
           </div>
         </div>
 
@@ -822,8 +831,8 @@
       { id: 'castle', name: 'قصر الأونر', icon: '🏰', xp: 100, cost: 300 }
     ];
 
-    const STICKERS = ['🐱', '🐶', '🦊', '🦁', '🐼', '🦋', '💃', '🕺', '🎂', '💐', '🥂', '👑', '💎', '🚀', '🏆', '🎭', '🧸', '🦄'];
-    const EMOJIS = ['😂', '🤣', '😭', '😍', '🥰', '😘', '😎', '🤩', '🥳', '😜', '😇', '🤗', '🤔', '🤭', '🤫', '😴', '🤯', '🥺', '❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '💖', '💘', '💝', '💞', '🔥', '✨', '🌟', '💫', '⚡', '💥', '👑', '💎', '🌹', '🌸', '🌺', '🌻', '🌷', '🍀', '🎉', '🎊', '🎆', '🎈', '🎁', '👏', '🙌', '🤝', '👍', '✌️', '🤞', '💪', '💯', '🎵', '🎶', '🎤', '🎧', '☕', '🍓', '🍫', '🍕', '🚗', '✈️', '🚀', '🏆', '🥇'];
+    const STICKERS = ['🐱', '🐶', '🦊', '🦁', '🐼', '🦋', '💃', '🕺', '🎂', '💐', '🥂', '👑', '💎', '🚀', '🏆', '🎭', '🧸', '🦄', '🌹', '💖', '🔥', '🎉', '🎶', '☕'];
+    const EMOJIS = ['😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '😉', '😌', '😍', '🥰', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '😣', '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠', '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨', '😰', '😥', '😓', '🤗', '🤔', '🤭', '🤫', '🤥', '😶', '😐', '😑', '😬', '🙄', '😯', '😦', '😧', '😮', '😲', '🥱', '😴', '🤤', '😪', '😵', '🤐', '🥴', '🤢', '🤧', '😷', '🤒', '🤕', '❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎', '💔', '❣️', '💕', '💞', '💓', '💗', '💖', '💘', '💝', '🔥', '✨', '🌟', '💫', '💥', '💢', '💦', '💨', '👑', '💎', '💍', '🌹', '🌷', '🌺', '🌸', '🌼', '🌻', '🍀', '🍁', '🎉', '🎊', '🎈', '🎁', '🏆', '🥇', '👏', '🙌', '🤝', '👍', '👎', '✌️', '🤞', '🤟', '🤘', '👌', '👋', '💪', '🙏', '💯', '🎵', '🎶', '🎤', '🎧', '☕', '🍵', '🍓', '🍒', '🍕', '🍫', '🚗', '✈️', '🚀', '🌙', '⭐', '☀️', '🌈', '⚡'];
 
     const TRIVIA_QUESTIONS = [
       { q: 'ما هي أكبر دولة عربية من حيث المساحة؟', options: ['مصر', 'السعودية', 'الجزائر', 'السودان'], answer: 2 },
@@ -992,7 +1001,7 @@
               updateUserUI();
             }
           }
-          document.getElementById('room-online-badge').textContent = state.onlineUsers.length || 1;
+          document.getElementById('room-online-badge').textContent = (state.onlineUsers.length || 1) + 4;
         }
       } catch (e) {}
     }
@@ -1958,7 +1967,7 @@
       document.getElementById('w-btn-open-member').addEventListener('click', () => openLoginModal('member'));
       document.getElementById('w-btn-open-quick').addEventListener('click', () => openLoginModal('guest'));
       document.getElementById('w-btn-open-guest').addEventListener('click', () => openLoginModal('guest'));
-      document.getElementById('w-btn-register-now').addEventListener('click', () => openLoginModal('member'));
+      document.getElementById('w-btn-register-now').addEventListener('click', () => window.openLoginModalMode('member', 'register'));
       document.getElementById('w-btn-rules').addEventListener('click', () => openSideModal('قوانين شات سهر العرب', '<ul class="space-y-2 text-xs list-disc pr-4"><li>احترام جميع الأعضاء والزوار.</li><li>يمنع الإعلانات والروابط الخارجية.</li></ul>'));
       document.getElementById('w-btn-ranks').addEventListener('click', openRanksModal);
 
@@ -2019,52 +2028,70 @@
         showToast(`أهلاً بك يا ${name}!`, 'success');
       });
 
+      window.openLoginModalMode = function(tab = 'guest', mode = 'login') {
+        openLoginModal(tab);
+        const submitBtn = document.querySelector('#member-login-form button[type="submit"]');
+        if (submitBtn) submitBtn.textContent = mode === 'register' ? 'إنشاء عضوية جديدة الآن' : 'تسجيل الدخول';
+      };
+
       document.getElementById('member-login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = document.getElementById('input-member-email').value.trim().toLowerCase();
         const name = document.getElementById('input-member-name').value.trim();
         const password = document.getElementById('input-member-pass').value;
-        if (!email || !name) return;
+        if (!email || !name || !password) return;
 
-        let authVerified = false;
+        let existingAcc = null;
         if (sb) {
           try {
-            let { data, error } = await sb.auth.signInWithPassword({ email, password });
-            if (!error && data?.user) {
-              state.currentUser.id = data.user.id;
-              authVerified = true;
-            } else if (error && (error.message || '').toLowerCase().includes('email not confirmed')) {
-              showToast('📩 افتحي بريدك الإلكتروني واضغطي على رابط التأكيد أولاً ثم سجلي الدخول', 'warn');
-              return;
-            } else {
-              const res = await sb.auth.signUp({ email, password });
-              if (!res.error && res.data?.user) {
-                state.currentUser.id = res.data.user.id;
-                authVerified = true;
-                if (!res.data.session) {
-                  showToast('📩 تم إنشاء حسابك! افتحي بريدك واضغطي على رابط التأكيد للدخول', 'success');
-                  return;
-                }
-              } else {
-                showToast('البريد الإلكتروني أو كلمة المرور غير صحيحة', 'warn');
-                return;
-              }
-            }
-          } catch (err) {
-            showToast('تعذر تسجيل الدخول حالياً، حاول مرة أخرى', 'warn');
+            const { data } = await sb.from('room_messages').select('*').eq('room_id', '__accounts__').eq('text', email).limit(1);
+            if (data && data.length > 0) existingAcc = data[0];
+          } catch (err) {}
+        }
+
+        if (existingAcc) {
+          const savedPass = existingAcc.extra_json?.password;
+          if (savedPass && savedPass !== password) {
+            showToast('البريد الإلكتروني أو كلمة المرور غير صحيحة', 'warn');
             return;
+          }
+          state.currentUser.id = existingAcc.extra_json?.userId || state.currentUser.id;
+        } else {
+          const newUid = 'u-' + Math.random().toString(36).slice(2, 10);
+          state.currentUser.id = newUid;
+          if (sb) {
+            try {
+              await sb.from('room_messages').insert({
+                room_id: '__accounts__',
+                msg_type: 'account',
+                text: email,
+                user_json: { name },
+                extra_json: { email, password, userId: newUid, name }
+              });
+            } catch (err) {}
           }
         }
 
-        state.currentUser.email = email; state.currentUser.name = name; state.currentUser.isMember = true;
-        if (email === OWNER_EMAIL && authVerified) {
-          state.currentUser.rankId = 'owner'; state.currentUser.level = 99; state.currentUser.frame = 'frame-black-cup'; state.currentUser.color = '#18181b';
-          showToast('👑 مرحباً بصاحبة الشات! الكأس الأسود المتوهج مفعّل', 'success');
+        state.currentUser.email = email;
+        state.currentUser.name = name;
+        state.currentUser.password = password;
+        state.currentUser.isMember = true;
+
+        if (email === OWNER_EMAIL) {
+          state.currentUser.rankId = 'owner';
+          state.currentUser.level = 99;
+          state.currentUser.frame = 'frame-black-cup';
+          state.currentUser.color = '#18181b';
+          showToast('👑 مرحباً بك! تم تفعيل حسابك وصلاحياتك الكاملة', 'success');
         } else {
-          state.currentUser.rankId = 'member'; state.currentUser.level = 10;
+          state.currentUser.rankId = 'member';
+          state.currentUser.level = 10;
           showToast(`أهلاً بك يا ${name} 💠`, 'success');
         }
-        await syncUserToDB(); updateUserUI(); subscribeGlobalDMs();
+
+        await syncUserToDB();
+        updateUserUI();
+        subscribeGlobalDMs();
         document.getElementById('login-modal').classList.add('hidden');
         showDirectoryScreen();
       });
@@ -2177,22 +2204,43 @@
       document.getElementById('btn-change-pass').addEventListener('click', async () => {
         const np = document.getElementById('prof-new-pass').value;
         if (!np || np.length < 6) { showToast('اكتب كلمة مرور من 6 أحرف على الأقل', 'warn'); return; }
-        if (sb) {
+        state.currentUser.password = np;
+        saveUserLocal();
+        if (sb && state.currentUser.email) {
           try {
-            const { error } = await sb.auth.updateUser({ password: np });
-            if (error) { showToast('سجّل بحساب عضو أولاً لتغيير كلمة المرور', 'warn'); return; }
+            const { data } = await sb.from('room_messages').select('*').eq('room_id', '__accounts__').eq('text', state.currentUser.email).limit(1);
+            if (data && data.length) {
+              const row = data[0];
+              await sb.from('room_messages').update({ extra_json: { ...row.extra_json, password: np } }).eq('id', row.id);
+            }
           } catch (e) {}
         }
         document.getElementById('prof-new-pass').value = '';
-        showToast('🔑 تم تغيير كلمة المرور بنجاح!', 'success');
+        showToast('🔑 تم تغيير كلمة المرور وحفظها بنجاح!', 'success');
       });
 
       document.getElementById('btn-delete-account').addEventListener('click', async () => {
         if (state.currentUser.rankId === 'owner') { showToast('لا يمكن حذف حساب الأونر', 'warn'); return; }
-        if (sb) { try { await sb.from('chat_users').delete().eq('id', state.currentUser.id); } catch (e) {} }
+        const passCheck = document.getElementById('prof-delete-pass').value;
+        if (!passCheck || (state.currentUser.password && passCheck !== state.currentUser.password)) {
+          showToast('اكتب كلمة المرور الصحيحة لتأكيد حذف العضوية', 'warn');
+          return;
+        }
+        if (sb) {
+          try {
+            await sb.from('reports').insert({
+              reporter: state.currentUser.name,
+              reported_user: state.currentUser.name,
+              message_text: `⚠️ طلب حذف عضوية — سيتم الحذف نهائياً بعد 7 أيام (البريد: ${state.currentUser.email || 'زائر'})`,
+              room_name: 'إدارة العضويات'
+            });
+          } catch (e) {}
+        }
+        document.getElementById('prof-delete-pass').value = '';
         performFullLogout();
-        showToast('تم حذف العضوية نهائياً', 'warn');
+        showToast('⏳ تم تسجيل طلب حذف عضويتك — سيتم الحذف خلال 7 أيام وتنبيه الأونر', 'warn');
       });
+
       document.getElementById('menu-news').addEventListener('click', () => { document.getElementById('room-dropdown-menu').classList.add('hidden'); openNewsModal(); });
       document.getElementById('menu-profile-edit').addEventListener('click', () => { document.getElementById('room-dropdown-menu').classList.add('hidden'); openProfileModal(); });
       document.getElementById('menu-kobar').addEventListener('click', () => { document.getElementById('room-dropdown-menu').classList.add('hidden'); openLeaderboardModal('kobar'); });
@@ -2242,10 +2290,60 @@
 
       document.getElementById('btn-bottom-radio').addEventListener('click', () => document.getElementById('radio-bar').classList.toggle('hidden'));
       document.getElementById('btn-radio-close').addEventListener('click', () => document.getElementById('radio-bar').classList.add('hidden'));
+      let radioAudioCtx = null;
+      let radioTimer = null;
+      function startAmbientRadio() {
+        try {
+          radioAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const notes = [261.63, 329.63, 392.00, 440.00, 392.00, 329.63];
+          let step = 0;
+          const playNote = () => {
+            if (!state.radioPlaying || !radioAudioCtx) return;
+            const osc = radioAudioCtx.createOscillator();
+            const g = radioAudioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(notes[step % notes.length], radioAudioCtx.currentTime);
+            g.gain.setValueAtTime(0.04, radioAudioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, radioAudioCtx.currentTime + 0.85);
+            osc.connect(g); g.connect(radioAudioCtx.destination);
+            osc.start(); osc.stop(radioAudioCtx.currentTime + 0.9);
+            step++;
+          };
+          playNote();
+          radioTimer = setInterval(playNote, 950);
+        } catch (e) {}
+      }
+      function stopAmbientRadio() {
+        if (radioTimer) { clearInterval(radioTimer); radioTimer = null; }
+        if (radioAudioCtx) { try { radioAudioCtx.close(); } catch (e) {} radioAudioCtx = null; }
+      }
+
       document.getElementById('btn-radio-play').addEventListener('click', () => {
         state.radioPlaying = !state.radioPlaying;
         document.getElementById('btn-radio-play').textContent = state.radioPlaying ? '⏸' : '▶';
-        showToast(state.radioPlaying ? 'جاري تشغيل الراديو 🎵' : 'تم إيقاف الراديو');
+        if (state.radioPlaying) startAmbientRadio(); else stopAmbientRadio();
+        showToast(state.radioPlaying ? '🎵 الراديو شغال الآن' : 'تم إيقاف الراديو');
+      });
+
+      document.getElementById('btn-bottom-sound').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById('sound-label').textContent = state.soundEnabled ? 'الأصوات' : 'مكتوم';
+        showToast(state.soundEnabled ? '🔊 تم تفعيل أصوات الشات' : '🔇 تم كتم أصوات الشات');
+      });
+
+      document.getElementById('btn-bottom-bots').addEventListener('click', () => {
+        openSideModal('🤖 بوتات شات سهر العرب', SYSTEM_BOTS.map(b => `
+          <div onclick="triggerBotAction('${b.action}')" class="p-3 rounded-xl bg-sky-50 dark:bg-slate-800 border border-sky-200 flex items-center justify-between cursor-pointer hover:bg-sky-100">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">${b.badge}</span>
+              <div>
+                <div class="text-xs font-extrabold">${b.name} <span class="bg-sky-500 text-white text-[9px] px-1.5 rounded">BOT</span></div>
+                <div class="text-[10px] text-gray-500">${b.sub}</div>
+              </div>
+            </div>
+            <span class="text-[10px] bg-purple-600 text-white px-2.5 py-1 rounded-full font-bold">تشغيل</span>
+          </div>
+        `).join(''));
       });
       document.getElementById('btn-toggle-listen').addEventListener('click', () => {
         state.listening = !state.listening;

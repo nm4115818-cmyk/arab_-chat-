@@ -251,6 +251,18 @@
       </div>
     </div>
 
+    <!-- DM Inbox Dropdown (CodyChat Style: "صندوق رسائلك فارغ" when empty) -->
+    <div id="dm-inbox-dropdown" class="hidden fixed top-12 right-3 w-72 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-slate-700 z-50 overflow-hidden surface-card">
+      <div class="px-4 py-2.5 border-b border-gray-100 dark:border-slate-700 flex items-center justify-between bg-gray-50 dark:bg-slate-800">
+        <span class="font-extrabold text-xs">✉️ خاص</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-dm-clear-all-inbox" class="text-gray-400 hover:text-rose-500 text-xs" title="مسح الكل">🗑️</button>
+          <button id="btn-dm-close-inbox" class="text-gray-400 hover:text-gray-700 text-xs font-bold">✕</button>
+        </div>
+      </div>
+      <div id="dm-inbox-list" class="max-h-64 overflow-y-auto custom-scroll divide-y divide-gray-100 dark:divide-slate-800"></div>
+    </div>
+
     <!-- Left-Side Slide Drawer Menu (opened by ☰ on far left, matching Screenshot 2) -->
     <div id="room-dropdown-menu" class="hidden fixed inset-0 bg-black/40 z-50 flex justify-end">
       <div class="w-72 bg-white dark:bg-slate-900 h-full shadow-2xl flex flex-col overflow-hidden surface-card">
@@ -782,6 +794,13 @@
 
     const BLACK_CUP_SVG = `<span class="glowing-black-cup" title="كأس الأونر الأسود المتوهج"><svg width="16" height="16" viewBox="0 0 24 24" fill="#09090b" stroke="#fbbf24" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>`;
 
+    const SYSTEM_BOTS = [
+      { id: 'bot-super', name: 'Superbot', badge: '🤖', sub: 'سوبر بوت • المراقب الآلي', action: 'superbot' },
+      { id: 'bot-ads', name: 'إعلانات سهر العرب', badge: '📢', sub: 'سوبر بوت • المراقب الآلي', action: 'ads' },
+      { id: 'bot-quiz', name: 'مسابقات', badge: '🏆', sub: 'سوبر بوت • المراقب الآلي', action: 'quiz' },
+      { id: 'bot-dice', name: 'نظام نرد الحب', badge: '🎲', sub: 'سوبر بوت • المراقب الآلي', action: 'dice' }
+    ];
+
     let ROOMS = [
       { id: 'general', name: 'الغرفة | العامة', flag: '🌍', pinned: true, category: 'popular', desc: 'أهلاً بكم في شات سهر العرب — الغرفة العامة' }
     ];
@@ -1310,6 +1329,32 @@
           return `<div class="bg-amber-50 dark:bg-amber-950/30 px-3 py-1.5 text-xs font-bold text-amber-800 dark:text-amber-200 flex items-center gap-2"><span>${ex.giftIcon || '🎁'}</span><span>${m.user?.name}: ${m.text}</span></div>`;
         }
 
+        if (m.type === 'dice' && m.extra) {
+          const d = m.extra;
+          return `
+            <div class="m-2 bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 rounded-2xl p-3 text-xs">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-extrabold text-purple-700 dark:text-purple-300">🎲 نظام نرد الحب <span class="bg-sky-500 text-white text-[9px] px-1.5 py-0.5 rounded">BOT</span></span>
+                <span class="text-[10px] text-gray-400">${m.time || ''}</span>
+              </div>
+              <p class="font-bold text-gray-800 dark:text-gray-200 mb-2">${m.text}</p>
+              ${d.winner ? `<div class="font-extrabold text-emerald-600 mb-1">🎉 ${d.winner}</div>` : ''}
+              <button onclick="playLoveDice('${m.id}')" class="px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px] shadow transition">
+                اضغط للانضمام واللعب 🎲
+              </button>
+            </div>
+          `;
+        }
+
+        if (m.type === 'bot_ad') {
+          return `
+            <div class="m-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-2xl p-3 text-xs">
+              <div class="font-extrabold text-amber-700 dark:text-amber-300 mb-1">📢 إعلانات سهر العرب <span class="bg-sky-500 text-white text-[9px] px-1.5 py-0.5 rounded">BOT</span></div>
+              <p class="font-bold leading-relaxed">${m.text}</p>
+            </div>
+          `;
+        }
+
         if (m.type === 'trivia' && m.extra) {
           const t = m.extra;
           return `
@@ -1356,6 +1401,36 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    window.playLoveDice = function(msgId) {
+      const msgs = state.messagesByRoom[state.currentRoom.id] || [];
+      const msg = msgs.find(m => m.id == msgId);
+      if (!msg || !msg.extra) return;
+      const d1 = Math.floor(Math.random() * 6) + 1;
+      const d2 = Math.floor(Math.random() * 6) + 1;
+      const reward = (d1 + d2) * 15;
+      msg.extra.winner = `${state.currentUser.name} رمى النرد (${d1} + ${d2}) وكسب +${reward} روبي! 💎`;
+      state.currentUser.coins += reward;
+      syncUserToDB();
+      renderChatMessages();
+      showToast(`🎲 حصلت على ${d1 + d2} وكسبت +${reward} روبي!`, 'success');
+      playPing(860);
+    };
+
+    window.triggerBotAction = function(action) {
+      document.getElementById('side-modal').classList.add('hidden');
+      if (action === 'dice') {
+        sendRoomPayload('dice', 'بدأت جولة نرد الحب! ارمي النرد واكسب روبي 💎', { winner: null });
+      } else if (action === 'quiz') {
+        const t = TRIVIA_QUESTIONS[Math.floor(Math.random() * TRIVIA_QUESTIONS.length)];
+        sendRoomPayload('trivia', t.q, { question: t.q, options: t.options, answer: t.answer, solved: false });
+      } else if (action === 'ads') {
+        if (state.currentUser.rankId !== 'owner') { showToast('📢 إعلانات الشات متاحة للأونر فقط', 'warn'); return; }
+        sendRoomPayload('bot_ad', '✨ أهلاً بكم في شات سهر العرب — استمتعوا بالمسابقات ونرد الحب والهدايا! 👑');
+      } else {
+        showToast('🤖 Superbot المراقب الآلي يعمل ويحمي الغرفة من الروابط والمخالفات!', 'success');
+      }
+    };
+
     window.answerTrivia = function(msgId, idx) {
       const msgs = state.messagesByRoom[state.currentRoom.id] || [];
       const msg = msgs.find(m => m.id == msgId);
@@ -1389,6 +1464,11 @@
       const input = document.getElementById('chat-input');
       const text = input.value.trim();
       if (!text) return;
+      // Superbot Auto-Moderation (blocks external links)
+      if (state.currentUser.rankId !== 'owner' && /(http:\/\/|https:\/\/|www\.)/i.test(text)) {
+        showToast('🤖 Superbot: يمنع إرسال روابط خارجية في الشات!', 'warn');
+        return;
+      }
       state.currentUser.msgs = (state.currentUser.msgs || 0) + 1;
       sendRoomPayload('chat', text);
       input.value = '';
@@ -1597,6 +1677,90 @@
           <span class="text-[10px] font-extrabold bg-slate-900 text-amber-300 px-2 py-1 rounded-full">Lv.${r.level}</span>
         </div>
       `).join(''));
+    }
+
+    function openCategorizedOnlineModal() {
+      const list = state.onlineUsers.length ? state.onlineUsers : [state.currentUser];
+      const founders = list.filter(u => ['owner', 'super_admin', 'admin'].includes(u.rankId));
+      const regulars = list.filter(u => !['owner', 'super_admin', 'admin'].includes(u.rankId));
+
+      openSideModal(`المتصلون (${list.length + 4})`, `
+        <input type="text" dir="rtl" placeholder="تصفية المتصلين بالاسم..." oninput="document.querySelectorAll('.online-user-row').forEach(el => el.style.display = el.dataset.name.includes(this.value.trim()) ? 'flex' : 'none')" class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs mb-3" />
+
+        <div class="text-[11px] font-extrabold text-amber-600 mb-1.5">👑 المالك والمؤسسون (${founders.length})</div>
+        <div class="space-y-1.5 mb-3">
+          ${founders.length ? founders.map(u => `
+            <div data-name="${u.name}" onclick="document.getElementById('side-modal').classList.add('hidden'); openUserAction('${u.name.replace(/'/g, "\'")}', ${u.level}, '${u.color}', '${u.rankId}', '${u.id}')" class="online-user-row p-2 rounded-xl bg-zinc-950 text-white border border-amber-400/50 flex items-center justify-between cursor-pointer">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center font-bold text-xs ${u.frame || 'frame-none'}" style="background:${u.color}">${renderAvatarContent(u)}</div>
+                <div>
+                  <div class="text-xs font-extrabold">${u.rankId === 'owner' ? BLACK_CUP_SVG : getRankObj(u.rankId).badge} ${u.name}</div>
+                  <div class="text-[10px] text-amber-300">${getRankObj(u.rankId).name}</div>
+                </div>
+              </div>
+              <span class="text-[10px] bg-amber-500 text-zinc-950 px-2 py-0.5 rounded-full font-extrabold">Lv.${u.level}</span>
+            </div>
+          `).join('') : '<p class="text-[11px] text-gray-400">لا يوجد متصلون من الإدارة حالياً</p>'}
+        </div>
+
+        <div class="text-[11px] font-extrabold text-sky-600 mb-1.5">🤖 سوبر بوت (4)</div>
+        <div class="space-y-1.5 mb-3">
+          ${SYSTEM_BOTS.map(b => `
+            <div data-name="${b.name}" onclick="triggerBotAction('${b.action}')" class="online-user-row p-2 rounded-xl bg-sky-50 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 flex items-center justify-between cursor-pointer hover:bg-sky-100">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-white dark:bg-slate-900 border border-sky-300 flex items-center justify-center text-base">${b.badge}</div>
+                <div>
+                  <div class="text-xs font-extrabold flex items-center gap-1">${b.name} <span class="bg-sky-500 text-white text-[9px] px-1.5 rounded">BOT</span></div>
+                  <div class="text-[10px] text-gray-500">${b.sub}</div>
+                </div>
+              </div>
+              <span class="text-[10px] bg-purple-600 text-white px-2 py-0.5 rounded-full font-bold">تشغيل</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="text-[11px] font-extrabold text-emerald-600 mb-1.5">🟢 الأعضاء المتصلون (${regulars.length})</div>
+        <div class="space-y-1.5">
+          ${regulars.map(u => `
+            <div data-name="${u.name}" onclick="document.getElementById('side-modal').classList.add('hidden'); openUserAction('${u.name.replace(/'/g, "\'")}', ${u.level}, '${u.color}', '${u.rankId}', '${u.id}')" class="online-user-row p-2 rounded-xl bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 flex items-center justify-between cursor-pointer">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-xs ${u.frame || 'frame-none'}" style="background:${u.color}">${renderAvatarContent(u)}</div>
+                <div>
+                  <div class="text-xs font-bold">${getRankObj(u.rankId).badge} ${u.name}</div>
+                  <div class="text-[10px] text-gray-500">${getRankObj(u.rankId).name}</div>
+                </div>
+              </div>
+              <span class="text-[10px] bg-gray-200 dark:bg-slate-700 px-2 py-0.5 rounded-full font-bold">Lv.${u.level}</span>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function renderDmInboxDropdown() {
+      const box = document.getElementById('dm-inbox-list');
+      const keys = Object.keys(state.dmHistory).filter(k => state.dmHistory[k] && state.dmHistory[k].length > 0);
+      if (!keys.length) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-gray-400 font-bold">📭 صندوق رسائلك فارغ</div>`;
+        return;
+      }
+      box.innerHTML = keys.map(name => {
+        const msgs = state.dmHistory[name];
+        const last = msgs[msgs.length - 1];
+        const uObj = state.onlineUsers.find(u => u.name === name) || { id: '', name };
+        return `
+          <div class="px-3.5 py-2.5 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-slate-800 cursor-pointer">
+            <div onclick="document.getElementById('dm-inbox-dropdown').classList.add('hidden'); openDmWith({id:'${uObj.id || ''}', name:'${name.replace(/'/g, "\'")}'})" class="flex items-center gap-2.5 flex-1 min-w-0">
+              <div class="w-9 h-9 rounded-full bg-sky-500 text-white font-extrabold flex items-center justify-center text-xs shrink-0">${name.charAt(0)}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold truncate">${name}</div>
+                <div class="text-[10px] text-gray-400 truncate">${last.text}</div>
+              </div>
+            </div>
+            <button onclick="delete state.dmHistory['${name.replace(/'/g, "\'")}']; renderDmInboxDropdown();" class="text-gray-400 hover:text-rose-500 text-xs px-1.5">✕</button>
+          </div>
+        `;
+      }).join('');
     }
 
     function openGiftsModal(targetName = 'الجميع في الغرفة') {
@@ -2021,14 +2185,24 @@
       document.getElementById('btn-top-athreya').addEventListener('click', () => openLeaderboardModal('athreya'));
       document.getElementById('btn-nav-refresh').addEventListener('click', () => { loadRoomHistoryAndSubscribe(state.currentRoom.id); fetchOnlineUsers(); showToast('تم التحديث'); });
       document.getElementById('btn-my-profile').addEventListener('click', openProfileModal);
-      document.getElementById('btn-nav-dm').addEventListener('click', () => openDmWith(state.activeDmUser));
+      document.getElementById('btn-nav-dm').addEventListener('click', () => {
+        renderDmInboxDropdown();
+        document.getElementById('dm-inbox-dropdown').classList.toggle('hidden');
+        document.getElementById('dm-unread-badge').classList.add('hidden');
+      });
+      document.getElementById('btn-dm-close-inbox').addEventListener('click', () => document.getElementById('dm-inbox-dropdown').classList.add('hidden'));
+      document.getElementById('btn-dm-clear-all-inbox').addEventListener('click', () => {
+        state.dmHistory = {};
+        renderDmInboxDropdown();
+        showToast('تم مسح صندوق الرسائل');
+      });
       document.getElementById('btn-nav-notifs').addEventListener('click', () => {
         state.notifications.forEach(n => n.unread = false); updateNotifUI();
         openSideModal('🔔 الإشعارات', state.notifications.map(n => `<div class="p-2 rounded-xl bg-sky-50 text-xs">${n.icon} ${n.text}</div>`).join(''));
       });
       document.getElementById('btn-view-all-notifs-bar').addEventListener('click', () => document.getElementById('btn-nav-notifs').click());
 
-      document.getElementById('btn-bottom-online').addEventListener('click', () => openLeaderboardModal('kobar'));
+      document.getElementById('btn-bottom-online').addEventListener('click', openCategorizedOnlineModal);
       document.getElementById('btn-bottom-rooms').addEventListener('click', backToDirectory);
       document.getElementById('btn-bottom-register').addEventListener('click', () => openLoginModal('member'));
       document.getElementById('btn-bottom-settings').addEventListener('click', () => openProfileModal());

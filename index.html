@@ -479,7 +479,8 @@
           <input id="input-member-pass" type="password" required minlength="6" placeholder="6 أحرف على الأقل"
             class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm" />
         </div>
-        <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold py-3 rounded-xl shadow-md transition">دخول / إنشاء حساب</button>
+        <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold py-3 rounded-xl shadow-md transition">دخول / إنشاء عضوية</button>
+        <button id="btn-forgot-pass" type="button" class="w-full text-center text-xs text-sky-600 hover:underline font-bold pt-1">نسيت كلمة المرور؟</button>
       </form>
     </div>
   </div>
@@ -2029,13 +2030,30 @@
         if (sb) {
           try {
             let { data, error } = await sb.auth.signInWithPassword({ email, password });
-            if (!error && data?.user) { state.currentUser.id = data.user.id; authVerified = true; }
-            else {
+            if (!error && data?.user) {
+              state.currentUser.id = data.user.id;
+              authVerified = true;
+            } else if (error && (error.message || '').toLowerCase().includes('email not confirmed')) {
+              showToast('📩 افتحي بريدك الإلكتروني واضغطي على رابط التأكيد أولاً ثم سجلي الدخول', 'warn');
+              return;
+            } else {
               const res = await sb.auth.signUp({ email, password });
-              if (!res.error && res.data?.user) { state.currentUser.id = res.data.user.id; authVerified = true; }
-              else if (email === OWNER_EMAIL) { showToast('كلمة المرور غير صحيحة لحساب الأونر 🔒', 'warn'); return; }
+              if (!res.error && res.data?.user) {
+                state.currentUser.id = res.data.user.id;
+                authVerified = true;
+                if (!res.data.session) {
+                  showToast('📩 تم إنشاء حسابك! افتحي بريدك واضغطي على رابط التأكيد للدخول', 'success');
+                  return;
+                }
+              } else {
+                showToast('البريد الإلكتروني أو كلمة المرور غير صحيحة', 'warn');
+                return;
+              }
             }
-          } catch (err) { if (email === OWNER_EMAIL) { showToast('تعذر التحقق من كلمة المرور', 'warn'); return; } }
+          } catch (err) {
+            showToast('تعذر تسجيل الدخول حالياً، حاول مرة أخرى', 'warn');
+            return;
+          }
         }
 
         state.currentUser.email = email; state.currentUser.name = name; state.currentUser.isMember = true;
@@ -2049,6 +2067,17 @@
         await syncUserToDB(); updateUserUI(); subscribeGlobalDMs();
         document.getElementById('login-modal').classList.add('hidden');
         showDirectoryScreen();
+      });
+
+      document.getElementById('btn-forgot-pass').addEventListener('click', async () => {
+        const email = document.getElementById('input-member-email').value.trim().toLowerCase();
+        if (!email) { showToast('اكتب بريدك الإلكتروني في الخانة فوق أولاً', 'warn'); return; }
+        if (sb) {
+          try {
+            await sb.auth.resetPasswordForEmail(email);
+            showToast('📩 تم إرسال رابط استعادة كلمة المرور على بريدك الإلكتروني', 'success');
+          } catch (e) { showToast('تعذر إرسال الرابط حالياً', 'warn'); }
+        }
       });
 
       // Profile Modal

@@ -320,6 +320,15 @@
           <button id="menu-wall" class="w-full px-4 py-2.5 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-slate-800">
             <span>📝 حائط المنشورات</span><span class="text-gray-400">‹</span>
           </button>
+          <button id="menu-themes" class="w-full px-4 py-2.5 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-slate-800">
+            <span>🎨 ثيمات الغرفة (السمات)</span><span class="text-gray-400">‹</span>
+          </button>
+          <button id="menu-clear-room" class="hidden w-full px-4 py-2.5 flex items-center justify-between hover:bg-rose-50 dark:hover:bg-slate-800 text-rose-600 font-bold">
+            <span>🧹 تنظيف الغرفة (أونر)</span><span class="text-gray-400">‹</span>
+          </button>
+          <button id="menu-edit-topic" class="hidden w-full px-4 py-2.5 flex items-center justify-between hover:bg-emerald-50 dark:hover:bg-slate-800 text-emerald-700 font-bold">
+            <span>📌 تعديل موضوع الغرفة (أونر)</span><span class="text-gray-400">‹</span>
+          </button>
           <button id="menu-horoscope" class="w-full px-4 py-2.5 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-slate-800">
             <span>🌙 حظك اليوم (الأبراج)</span><span class="text-gray-400">‹</span>
           </button>
@@ -382,9 +391,22 @@
         <i data-lucide="plus" class="w-5 h-5"></i>
       </button>
 
-      <div class="flex-1 flex items-center bg-gray-100 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-full px-3 py-1">
+      <div id="shortcuts-picker" class="hidden absolute bottom-24 right-3 bg-white border border-gray-200 rounded-2xl shadow-2xl p-2.5 z-40 w-64 surface-card">
+        <div class="flex items-center justify-between mb-1.5 pb-1 border-b border-gray-100">
+          <span class="text-xs font-extrabold text-sky-600">⚡ اختصارات الكلام</span>
+          <button onclick="document.getElementById('shortcuts-picker').classList.add('hidden')" class="text-xs font-bold text-gray-400">✕</button>
+        </div>
+        <div id="shortcuts-list" class="space-y-1 max-h-44 overflow-y-auto custom-scroll text-xs"></div>
+      </div>
+
+      <div class="flex-1 flex items-center bg-gray-100 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-full px-3 py-1 gap-0.5">
         <input id="chat-input" type="text" dir="rtl" lang="ar" placeholder="اكتب هنا..."
-          class="flex-1 bg-transparent text-sm focus:outline-none py-1" />
+          class="flex-1 bg-transparent text-sm focus:outline-none py-1 min-w-0" />
+        <button id="btn-shortcuts-toggle" class="p-1 text-sky-500 hover:scale-110 transition text-sm" title="اختصارات الكلام">⚡</button>
+        <label class="p-1 text-emerald-600 hover:scale-110 transition cursor-pointer" title="إرسال صورة">
+          <i data-lucide="image" class="w-5 h-5"></i>
+          <input id="chat-photo-upload" type="file" accept="image/*" class="hidden" />
+        </label>
         <button id="btn-emoji-toggle" class="p-1 text-amber-500 hover:scale-110 transition" title="ملصقات وإيموجي">
           <i data-lucide="smile" class="w-5 h-5"></i>
         </button>
@@ -481,13 +503,13 @@
           💠 سجّل دخولك أو أنشئ حساب عضو جديد لحفظ اسمك وصورتك ومستواك.
         </div>
         <div>
-          <label class="block text-xs font-bold mb-1">البريد الإلكتروني</label>
-          <input id="input-member-email" type="email" required placeholder="example@gmail.com" dir="ltr"
+          <label class="block text-xs font-bold mb-1">البريد الإلكتروني (أو اسم العضوية للدخول)</label>
+          <input id="input-member-email" type="text" required placeholder="example@gmail.com" dir="ltr"
             class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm" />
         </div>
-        <div>
+        <div id="member-name-wrap">
           <label class="block text-xs font-bold mb-1">الاسم المستعار في الشات</label>
-          <input id="input-member-name" type="text" dir="rtl" lang="ar" required placeholder="مثال: سهر_الليالي"
+          <input id="input-member-name" type="text" dir="rtl" lang="ar" placeholder="مثال: سهر_الليالي"
             class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm" />
         </div>
         <div>
@@ -495,6 +517,10 @@
           <input id="input-member-pass" type="password" required minlength="6" placeholder="6 أحرف على الأقل"
             class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm" />
         </div>
+        <label class="flex items-center gap-2 text-xs font-bold text-gray-600 dark:text-gray-300 cursor-pointer">
+          <input id="input-remember-me" type="checkbox" checked class="rounded text-sky-600" />
+          <span>حفظ كلمة المرور والدخول التلقائي (تذكرني)</span>
+        </label>
         <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold py-3 rounded-xl shadow-md transition">دخول / إنشاء عضوية</button>
         <button id="btn-forgot-pass" type="button" class="w-full text-center text-xs text-sky-600 hover:underline font-bold pt-1">نسيت كلمة المرور؟</button>
       </form>
@@ -874,6 +900,10 @@
       <div id="dm-messages" class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-2.5 bg-[#efeae2] dark:bg-slate-950"></div>
 
       <form id="dm-form" class="p-2.5 bg-white dark:bg-slate-900 border-t border-gray-200 dark:border-slate-700 flex items-center gap-2">
+        <label class="p-2 text-emerald-600 hover:bg-gray-100 rounded-full cursor-pointer shrink-0" title="إرسال صورة في الخاص">
+          <i data-lucide="image" class="w-5 h-5"></i>
+          <input id="dm-photo-upload" type="file" accept="image/*" class="hidden" />
+        </label>
         <input id="dm-input" type="text" dir="rtl" lang="ar" placeholder="اكتب رسالتك الخاصة..." class="flex-1 px-4 py-2.5 rounded-full border border-gray-200 dark:border-slate-700 text-sm bg-gray-100 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
         <button id="dm-send-btn" type="submit" class="w-10 h-10 rounded-full bg-sky-500 hover:bg-sky-600 text-white flex items-center justify-center shadow transition shrink-0">
           <i data-lucide="send" class="w-4 h-4"></i>
@@ -886,6 +916,39 @@
     // ==================== SUPABASE CONFIG ====================
     const SUPABASE_URL = 'https://nnmcghearilwbwzowets.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_S9X73FPQ71aytKPIGE9boQ_BCXfpwbL';
+    function extractYouTubeId(url) {
+      const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+    async function persistProfileLikeOrStar(targetUser, field) {
+      if (!targetUser || !targetUser.id) return;
+      targetUser[field] = (targetUser[field] || 0) + 1;
+      if (sb) {
+        try {
+          await sb.from('chat_users').update({ bio: packBioWithMeta(targetUser) }).eq('id', targetUser.id);
+        } catch (e) {}
+      }
+    }
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    const CHAT_SHORTCUTS = [
+      { code: 'س1', text: 'السلام عليكم ورحمة الله وبركاته 🌹' },
+      { code: 'ولكم', text: 'أهلاً وسهلاً نورت الغرفة ✨' },
+      { code: 'ت1', text: 'تسلم يا غالي كلك ذوق 👑' },
+      { code: 'م1', text: 'منورين شات سهر العرب جميعاً 💖' },
+      { code: 'برب', text: 'برب راجع لكم حالاً ⏳' },
+      { code: 'باك', text: 'باك رجعت لكم 👋' },
+      { code: 'ص1', text: 'صباح الخير والسعادة على الجميع ☀️' },
+      { code: 'مس1', text: 'مساء الورد والفل والياسمين 🌙' }
+    ];
+    const CHAT_THEMES = [
+      { id: 'default', name: 'الأزرق الكلاسيكي', header: '#18191c', accent: '#0ea5e9', dark: false },
+      { id: 'royal', name: 'البنفسجي الملكي', header: '#2e1065', accent: '#9333ea', dark: false },
+      { id: 'romantic', name: 'الوردي الرومانسي', header: '#831843', accent: '#ec4899', dark: false },
+      { id: 'gold', name: 'الذهبي الفاخر', header: '#1c1917', accent: '#d97706', dark: false },
+      { id: 'night', name: 'الوضع الليلي', header: '#09090b', accent: '#38bdf8', dark: true }
+    ];
     const OWNER_EMAIL = 'marineosee905@gmail.com';
 
     let sb = null;
@@ -1172,6 +1235,7 @@
               joinDate: meta.joinDate || (u.created_at ? String(u.created_at).slice(0, 10) : '2026-12-07'),
               likes: meta.likes || 0, stars: meta.stars || 0,
               lastSeen: u.last_seen || '',
+              isOnlineNow: (u.id === state.currentUser.id) || (u.last_seen ? (Date.now() - new Date(u.last_seen).getTime() < 180000) : false),
               bio: cleanBio
             };
           });
@@ -1198,7 +1262,9 @@
               updateUserUI();
             }
           }
-          document.getElementById('room-online-badge').textContent = (state.onlineUsers.length || 1) + 4;
+          const onlineNowCount = state.onlineUsers.filter(u => u.isOnlineNow).length || 1;
+          document.getElementById('room-online-badge').textContent = onlineNowCount;
+          if (window._onlineModalOpen) openCategorizedOnlineModal(window._onlineFilterTab || 'online');
         }
       } catch (e) {}
     }
@@ -1315,6 +1381,8 @@
       document.getElementById('btn-owner-panel-dir').classList.toggle('hidden', !canBan);
       document.getElementById('btn-owner-panel-dir').classList.toggle('flex', canBan);
       document.getElementById('menu-owner-panel').classList.toggle('hidden', !canBan);
+      const clrBtn = document.getElementById('menu-clear-room'); if (clrBtn) clrBtn.classList.toggle('hidden', !isOwner);
+      const topBtn = document.getElementById('menu-edit-topic'); if (topBtn) topBtn.classList.toggle('hidden', !isOwner);
       document.getElementById('btn-owner-panel-strip').classList.toggle('hidden', !canBan);
       document.getElementById('btn-owner-panel-strip').classList.toggle('flex', canBan);
       document.getElementById('owner-status-card').classList.toggle('hidden', !isOwner);
@@ -1399,6 +1467,8 @@
             if (row.text && row.text.includes('@' + state.currentUser.name)) {
               addNotification('💬', `${u.name} عمل لك منشن`);
               playPing(820);
+            } else if (u.id !== state.currentUser.id) {
+              playPing(520);
             }
             renderChatMessages();
           }).subscribe();
@@ -1423,6 +1493,7 @@
       loadRoomHistoryAndSubscribe(room.id);
       updateNotifUI();
       renderChatMessages();
+      addNotification('🤖', `مرحباً بك يا ${state.currentUser.name} في ${room.name}!`);
     }
 
     function backToDirectory() {
@@ -1498,7 +1569,7 @@
     };
 
     function formatMessageWithMentions(text) {
-      let out = text.replace(/(@[\u0600-\u06FF\w_]+)/g, '<span class="bg-sky-100 text-sky-700 font-extrabold px-1.5 py-0.5 rounded-md">$1</span>');
+      let out = escapeHTML(text).replace(/(@[\u0600-\u06FF\w_]+)/g, '<span class="bg-sky-100 text-sky-700 font-extrabold px-1.5 py-0.5 rounded-md">$1</span>');
       out = out.replace(/([\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}])/gu, '<span class="emoji-anim">$1</span>');
       return out;
     }
@@ -1512,8 +1583,37 @@
 
         if (m.type === 'topic') {
           return `
-            <div class="my-1 bg-emerald-50 dark:bg-emerald-950/50 border-y border-emerald-200 dark:border-emerald-800 px-3 py-2 text-xs text-emerald-950 dark:text-emerald-100">
-              <span class="font-extrabold text-emerald-700 dark:text-emerald-300">📌 الموضوع: </span>${m.text}
+            <div class="my-1 bg-emerald-50 dark:bg-emerald-950/50 border-y border-emerald-200 dark:border-emerald-800 px-3 py-2 text-xs text-emerald-950 dark:text-emerald-100 flex items-center justify-between gap-2">
+              <div><span class="font-extrabold text-emerald-700 dark:text-emerald-300">📌 الموضوع: </span>${escapeHTML(m.text)}</div>
+              ${state.currentUser.rankId === 'owner' ? `<button onclick="editRoomTopicPrompt()" class="text-[10px] px-2 py-0.5 rounded bg-emerald-600 text-white font-bold shrink-0">✏️ تعديل</button>` : ''}
+            </div>
+          `;
+        }
+
+        if (m.type === 'youtube' && m.extra && m.extra.videoId) {
+          const u = m.user || { name: 'عضو', rankId: 'guest', level: 1, color: '#0ea5e9' };
+          return `
+            <div class="chat-msg-row flex items-start gap-2 px-2.5 py-2">
+              <button onclick="openUserAction('${escapeHTML(u.name).replace(/'/g, "\'")}', ${u.level || 1}, '${u.color}', '${u.rankId || 'guest'}', '${u.id || ''}')" class="w-8 h-8 rounded-full overflow-hidden shrink-0 ${u.frame || 'frame-none'} flex items-center justify-center text-white font-bold text-xs" style="background:${u.color}">${renderAvatarContent(u)}</button>
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-extrabold mb-1" style="color:${u.color}">${escapeHTML(u.name)} 🎵</div>
+                <div class="max-w-xs rounded-xl overflow-hidden border border-gray-200 shadow-sm aspect-video bg-black">
+                  <iframe src="https://www.youtube-nocookie.com/embed/${m.extra.videoId}" class="w-full h-full" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        if (m.type === 'photo' && m.extra && m.extra.imageData) {
+          const u = m.user || { name: 'عضو', rankId: 'guest', level: 1, color: '#0ea5e9' };
+          return `
+            <div class="chat-msg-row flex items-start gap-2 px-2.5 py-2">
+              <button onclick="openUserAction('${escapeHTML(u.name).replace(/'/g, "\'")}', ${u.level || 1}, '${u.color}', '${u.rankId || 'guest'}', '${u.id || ''}')" class="w-8 h-8 rounded-full overflow-hidden shrink-0 ${u.frame || 'frame-none'} flex items-center justify-center text-white font-bold text-xs" style="background:${u.color}">${renderAvatarContent(u)}</button>
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-extrabold mb-1" style="color:${u.color}">${escapeHTML(u.name)}</div>
+                <img src="${m.extra.imageData}" class="max-w-[220px] max-h-56 rounded-xl border border-gray-200 shadow-sm cursor-pointer" onclick="window.open(this.src,'_blank')" />
+              </div>
             </div>
           `;
         }
@@ -1669,11 +1769,23 @@
 
     function sendMessage() {
       const input = document.getElementById('chat-input');
-      const text = input.value.trim();
+      let text = input.value.trim();
       if (!text) return;
-      // Superbot Auto-Moderation (blocks external links)
+      const sc = CHAT_SHORTCUTS.find(s => s.code === text);
+      if (sc) text = sc.text;
+      const ytId = extractYouTubeId(text);
+      if (ytId) {
+        state.currentUser.msgs = (state.currentUser.msgs || 0) + 1;
+        sendRoomPayload('youtube', '🎵 فيديو يوتيوب', { videoId: ytId, url: text });
+        input.value = '';
+        clearReply();
+        gainXP(5);
+        playPing(640);
+        return;
+      }
+      // Superbot Auto-Moderation (blocks non-YouTube external links)
       if (state.currentUser.rankId !== 'owner' && /(http:\/\/|https:\/\/|www\.)/i.test(text)) {
-        showToast('🤖 Superbot: يمنع إرسال روابط خارجية في الشات!', 'warn');
+        showToast('🤖 Superbot: يمنع إرسال روابط خارجية في الشات (مسموح بيوتيوب فقط)!', 'warn');
         return;
       }
       state.currentUser.msgs = (state.currentUser.msgs || 0) + 1;
@@ -1785,6 +1897,126 @@
     };
 
     // ==================== MODALS: NEWS FEED, LISTS, PROFILE ====================
+
+    window.applyChatTheme = function(themeId) {
+      const th = CHAT_THEMES.find(t => t.id === themeId) || CHAT_THEMES[0];
+      state.darkMode = !!th.dark;
+      document.body.classList.toggle('dark-mode', state.darkMode);
+      const chatHeader = document.querySelector('#chat-view > header');
+      const chatFooter = document.querySelector('#chat-view > footer');
+      if (chatHeader) chatHeader.style.background = th.header;
+      if (chatFooter) chatFooter.style.background = th.header;
+      try { localStorage.setItem('sahar_chat_theme', themeId); } catch (e) {}
+      document.getElementById('side-modal').classList.add('hidden');
+      showToast(`🎨 تم تفعيل ثيم: ${th.name}`, 'success');
+    };
+
+    window.editRoomTopicPrompt = function() {
+      if (state.currentUser.rankId !== 'owner') return;
+      openSideModal('📌 تعديل موضوع الغرفة', `
+        <div class="space-y-3">
+          <input id="edit-topic-input" type="text" dir="rtl" value="${escapeHTML(state.currentRoom?.desc || '')}" placeholder="اكتبي موضوع الغرفة الجديد..." class="w-full px-3 py-2.5 rounded-xl border border-gray-300 dark:border-slate-600 bg-gray-50 dark:bg-slate-800 text-xs" />
+          <button type="button" onclick="saveNewRoomTopic()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold">حفظ وتثبيت الموضوع 📌</button>
+        </div>
+      `);
+    };
+    window.saveNewRoomTopic = function() {
+      if (state.currentUser.rankId !== 'owner') return;
+      const val = (document.getElementById('edit-topic-input')?.value || '').trim();
+      if (!val) return;
+      state.currentRoom.desc = val;
+      document.getElementById('side-modal').classList.add('hidden');
+      sendRoomPayload('topic', val);
+      showToast('📌 تم تحديث موضوع الغرفة للجميع', 'success');
+    };
+    window.handleWallPhotoUpload = function(input) {
+      window._pendingWallPhoto = null;
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = async (ev) => {
+        window._pendingWallPhoto = await compressImageDataUrl(ev.target.result, 600, 600, 0.72);
+        showToast('تم تجهيز الصورة للنشر 📷', 'success');
+      };
+      r.readAsDataURL(f);
+    };
+    function openThemesModal() {
+      openSideModal('🎨 ثيمات الشات (السمات)', CHAT_THEMES.map(t => `
+        <button type="button" onclick="applyChatTheme('${t.id}')" class="w-full p-3 rounded-xl border border-gray-200 dark:border-slate-700 flex items-center justify-between hover:border-sky-500">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full border border-white shadow" style="background:${t.header}"></span>
+            <span class="font-extrabold text-xs">${t.name}</span>
+          </div>
+          <span class="text-[10px] text-sky-600 font-bold">تفعيل</span>
+        </button>
+      `).join(''));
+    }
+
+    async function openWallModal() {
+      let wallPosts = [];
+      if (sb) {
+        try {
+          const { data } = await sb.from('room_messages').select('*').eq('room_id', '__wall_feed__').order('created_at', { ascending: false }).limit(25);
+          if (data) wallPosts = data;
+        } catch (e) {}
+      }
+      const isOwner = state.currentUser.rankId === 'owner';
+      openSideModal('🧱 حائط الأعضاء', `
+        <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 mb-3 space-y-2">
+          <textarea id="wall-post-input" rows="2" dir="rtl" placeholder="اكتب منشوراً على الحائط..." class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"></textarea>
+          <div class="flex gap-2">
+            <label class="px-3 py-2 bg-sky-50 border border-sky-300 text-sky-700 rounded-xl text-xs font-bold cursor-pointer">
+              📷 صورة
+              <input id="wall-photo-upload" type="file" accept="image/*" class="hidden" onchange="handleWallPhotoUpload(this)" />
+            </label>
+            <button type="button" onclick="publishWallPost()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold">نشر على الحائط ✨</button>
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          ${wallPosts.length ? wallPosts.map(p => `
+            <div class="p-3 rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sky-600">${escapeHTML(p.user_json?.name || 'عضو')}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] text-gray-400">${new Date(p.created_at).toLocaleDateString('ar-EG')}</span>
+                  ${isOwner ? `<button onclick="deleteWallPost('${p.id}')" class="text-rose-500 font-bold">🗑️</button>` : ''}
+                </div>
+              </div>
+              <p class="leading-relaxed">${escapeHTML(p.text)}</p>${p.extra_json?.imageData ? `<img src="${p.extra_json.imageData}" class="mt-1.5 rounded-xl max-h-52 w-full object-cover" />` : ''}
+            </div>
+          `).join('') : '<p class="text-xs text-center text-gray-400 py-4">لا توجد منشورات على الحائط بعد — كن أول من ينشر!</p>'}
+        </div>
+      `);
+    }
+
+    window.publishWallPost = async function() {
+      const inp = document.getElementById('wall-post-input');
+      const txt = inp ? inp.value.trim() : '';
+      const img = window._pendingWallPhoto || null;
+      if (!txt && !img) return;
+      if (sb) {
+        try {
+          await sb.from('room_messages').insert({ room_id: '__wall_feed__', msg_type: 'wall', user_json: { name: state.currentUser.name }, text: txt || '📷 صورة', extra_json: img ? { imageData: img } : null });
+        } catch (e) {}
+      }
+      window._pendingWallPhoto = null;
+      showToast('تم النشر على الحائط ✨', 'success');
+      openWallModal();
+    };
+
+    window.deleteWallPost = async function(id) {
+      if (state.currentUser.rankId !== 'owner') return;
+      if (sb) { try { await sb.from('room_messages').delete().eq('id', id); } catch (e) {} }
+      openWallModal();
+    };
+
+    window.insertShortcut = function(text) {
+      const inp = document.getElementById('chat-input');
+      inp.value = text;
+      document.getElementById('shortcuts-picker').classList.add('hidden');
+      inp.focus();
+    };
+
     async function openNewsModal() {
       const isOwner = state.currentUser.rankId === 'owner';
       if (sb) {
@@ -1887,20 +2119,36 @@
       `).join(''));
     }
 
-    function openCategorizedOnlineModal() {
-      const list = state.onlineUsers.length ? state.onlineUsers : [state.currentUser];
+    window._onlineModalOpen = false;
+    window._onlineFilterTab = 'online';
+    function openCategorizedOnlineModal(filterTab = 'online') {
+      window._onlineModalOpen = true;
+      window._onlineFilterTab = filterTab;
+      const allUsers = state.onlineUsers.length ? state.onlineUsers : [{ ...state.currentUser, isOnlineNow: true }];
+      const onlineList = allUsers.filter(u => u.isOnlineNow);
+      const offlineList = allUsers.filter(u => !u.isOnlineNow);
+      const list = filterTab === 'all' ? allUsers : filterTab === 'offline' ? offlineList : onlineList;
+
       const founders = list.filter(u => ['owner', 'super_admin', 'admin'].includes(u.rankId));
       const regulars = list.filter(u => !['owner', 'super_admin', 'admin'].includes(u.rankId));
 
-      openSideModal(`المتصلون (${list.length + 4})`, `
+      openSideModal(`المتواجدون (${onlineList.length} متصل)`, `
+        <div class="grid grid-cols-3 gap-1.5 mb-2.5 text-[11px] font-extrabold">
+          <button type="button" onclick="openCategorizedOnlineModal('all')" class="py-1.5 rounded-xl border ${filterTab === 'all' ? 'border-sky-500 bg-sky-50 text-sky-700' : 'border-gray-200 text-gray-500'}">الكل (${allUsers.length})</button>
+          <button type="button" onclick="openCategorizedOnlineModal('online')" class="py-1.5 rounded-xl border ${filterTab === 'online' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-500'}">🟢 متصل (${onlineList.length})</button>
+          <button type="button" onclick="openCategorizedOnlineModal('offline')" class="py-1.5 rounded-xl border ${filterTab === 'offline' ? 'border-gray-500 bg-gray-100 text-gray-700' : 'border-gray-200 text-gray-500'}">💤 غير متصل (${offlineList.length})</button>
+        </div>
         <input type="text" dir="rtl" placeholder="تصفية المتصلين بالاسم..." oninput="document.querySelectorAll('.online-user-row').forEach(el => el.style.display = el.dataset.name.includes(this.value.trim()) ? 'flex' : 'none')" class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs mb-3" />
 
         <div class="text-[11px] font-extrabold text-amber-600 mb-1.5">👑 المالك والمؤسسون (${founders.length})</div>
         <div class="space-y-1.5 mb-3">
           ${founders.length ? founders.map(u => `
-            <div data-name="${u.name}" onclick="document.getElementById('side-modal').classList.add('hidden'); openUserAction('${u.name.replace(/'/g, "\'")}', ${u.level}, '${u.color}', '${u.rankId}', '${u.id}')" class="online-user-row p-2 rounded-xl bg-zinc-950 text-white border border-amber-400/50 flex items-center justify-between cursor-pointer">
+            <div data-name="${u.name}" onclick="window._onlineModalOpen=false; document.getElementById('side-modal').classList.add('hidden'); openUserAction('${u.name.replace(/'/g, "\'")}', ${u.level}, '${u.color}', '${u.rankId}', '${u.id}')" class="online-user-row p-2 rounded-xl bg-zinc-950 text-white border border-amber-400/50 flex items-center justify-between cursor-pointer">
               <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center font-bold text-xs ${u.frame || 'frame-none'}" style="background:${u.color}">${renderAvatarContent(u)}</div>
+                <div class="relative">
+                  <div class="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center font-bold text-xs ${u.frame || 'frame-none'}" style="background:${u.color}">${renderAvatarContent(u)}</div>
+                  <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border border-zinc-950 ${u.isOnlineNow ? 'bg-emerald-500' : 'bg-gray-400'}"></span>
+                </div>
                 <div>
                   <div class="text-xs font-extrabold">${u.rankId === 'owner' ? BLACK_CUP_SVG : getRankObj(u.rankId).badge} ${u.name}</div>
                   <div class="text-[10px] text-amber-300">${getRankObj(u.rankId).name}</div>
@@ -1908,13 +2156,14 @@
               </div>
               <span class="text-[10px] bg-amber-500 text-zinc-950 px-2 py-0.5 rounded-full font-extrabold">Lv.${u.level}</span>
             </div>
-          `).join('') : '<p class="text-[11px] text-gray-400">لا يوجد متصلون من الإدارة حالياً</p>'}
+          `).join('') : '<p class="text-[11px] text-gray-400">لا يوجد في هذه القائمة</p>'}
         </div>
 
+        ${filterTab !== 'offline' ? `
         <div class="text-[11px] font-extrabold text-sky-600 mb-1.5">🤖 سوبر بوت (4)</div>
         <div class="space-y-1.5 mb-3">
           ${SYSTEM_BOTS.map(b => `
-            <div data-name="${b.name}" onclick="triggerBotAction('${b.action}')" class="online-user-row p-2 rounded-xl bg-sky-50 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 flex items-center justify-between cursor-pointer hover:bg-sky-100">
+            <div data-name="${b.name}" onclick="window._onlineModalOpen=false; triggerBotAction('${b.action}')" class="online-user-row p-2 rounded-xl bg-sky-50 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 flex items-center justify-between cursor-pointer hover:bg-sky-100">
               <div class="flex items-center gap-2">
                 <div class="w-8 h-8 rounded-full bg-white dark:bg-slate-900 border border-sky-300 flex items-center justify-center text-base">${b.badge}</div>
                 <div>
@@ -1925,22 +2174,25 @@
               <span class="text-[10px] bg-purple-600 text-white px-2 py-0.5 rounded-full font-bold">تشغيل</span>
             </div>
           `).join('')}
-        </div>
+        </div>` : ''}
 
-        <div class="text-[11px] font-extrabold text-emerald-600 mb-1.5">🟢 الأعضاء المتصلون (${regulars.length})</div>
+        <div class="text-[11px] font-extrabold text-emerald-600 mb-1.5">👥 الأعضاء والزوار (${regulars.length})</div>
         <div class="space-y-1.5">
-          ${regulars.map(u => `
-            <div data-name="${u.name}" onclick="document.getElementById('side-modal').classList.add('hidden'); openUserAction('${u.name.replace(/'/g, "\'")}', ${u.level}, '${u.color}', '${u.rankId}', '${u.id}')" class="online-user-row p-2 rounded-xl bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 flex items-center justify-between cursor-pointer">
+          ${regulars.length ? regulars.map(u => `
+            <div data-name="${u.name}" onclick="window._onlineModalOpen=false; document.getElementById('side-modal').classList.add('hidden'); openUserAction('${u.name.replace(/'/g, "\'")}', ${u.level}, '${u.color}', '${u.rankId}', '${u.id}')" class="online-user-row p-2 rounded-xl bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 flex items-center justify-between cursor-pointer">
               <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-xs ${u.frame || 'frame-none'}" style="background:${u.color}">${renderAvatarContent(u)}</div>
+                <div class="relative">
+                  <div class="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-xs ${u.frame || 'frame-none'}" style="background:${u.color}">${renderAvatarContent(u)}</div>
+                  <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border border-white ${u.isOnlineNow ? 'bg-emerald-500' : 'bg-gray-400'}"></span>
+                </div>
                 <div>
                   <div class="text-xs font-bold">${getRankObj(u.rankId).badge} ${u.name}</div>
-                  <div class="text-[10px] text-gray-500">${getRankObj(u.rankId).name}</div>
+                  <div class="text-[10px] text-gray-500">${u.isOnlineNow ? getRankObj(u.rankId).name : 'غير متصل'}</div>
                 </div>
               </div>
               <span class="text-[10px] bg-gray-200 dark:bg-slate-700 px-2 py-0.5 rounded-full font-bold">Lv.${u.level}</span>
             </div>
-          `).join('')}
+          `).join('') : '<p class="text-[11px] text-gray-400 text-center py-2">لا يوجد أعضاء في هذه القائمة</p>'}
         </div>
       `);
     }
@@ -2101,7 +2353,9 @@
       const isOwner = state.currentUser.rankId === 'owner' && (state.currentUser.email || '').toLowerCase() === OWNER_EMAIL;
       const canBan = ['owner', 'super_admin', 'admin'].includes(state.currentUser.rankId);
       document.getElementById('uam-admin-box').classList.toggle('hidden', !canBan || found.rankId === 'owner');
-      document.getElementById('uam-btn-mute').classList.toggle('hidden', !isOwner);
+      const muteBtn = document.getElementById('uam-btn-mute');
+      muteBtn.classList.toggle('hidden', !isOwner);
+      muteBtn.textContent = state.mutedUsers.includes(found.name) ? '🔊 فك الكتم' : '🔇 كتم العضو';
       document.getElementById('uam-btn-device-ban').classList.toggle('hidden', !isOwner);
       document.getElementById('uam-btn-ban-admin').classList.toggle('hidden', !canBan || found.rankId === 'owner');
       document.getElementById('uam-owner-extras').classList.toggle('hidden', !isOwner || found.rankId === 'owner');
@@ -2159,6 +2413,17 @@
       } catch (e) {}
     }
 
+
+    function subscribePresenceRealtime() {
+      if (!sb || state.presenceChannel) return;
+      try {
+        state.presenceChannel = sb.channel('presence-chat-users')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_users' }, () => {
+            fetchOnlineUsers();
+          }).subscribe();
+      } catch (e) {}
+    }
+
     function subscribeGlobalDMs() {
       if (!sb || state.dmChannel) return;
       try {
@@ -2189,14 +2454,14 @@
     function renderDmMessages() {
       const box = document.getElementById('dm-messages');
       const list = state.dmHistory[state.activeDmUser.name] || [];
-      box.innerHTML = list.length ? list.map(m => `<div class="flex ${m.from === 'me' ? 'justify-start' : 'justify-end'}"><div class="max-w-[80%] px-3.5 py-2 rounded-2xl shadow-sm text-xs sm:text-sm ${m.from === 'me' ? 'bg-[#dcf8c6] text-gray-900 rounded-tr-none' : 'bg-white dark:bg-slate-800 text-gray-900 dark:text-white rounded-tl-none'}"><p>${m.text}</p><div class="text-[9px] opacity-60 mt-0.5 text-left">${m.time} ${m.from === 'me' ? '✓✓' : ''}</div></div></div>`).join('') : '<p class="text-xs text-center text-gray-400 py-8">ابدأ المحادثة الخاصة الآن...</p>';
+      box.innerHTML = list.length ? list.map(m => `<div class="flex ${m.from === 'me' ? 'justify-start' : 'justify-end'}"><div class="max-w-[80%] px-3.5 py-2 rounded-2xl shadow-sm text-xs sm:text-sm ${m.from === 'me' ? 'bg-[#dcf8c6] text-gray-900 rounded-tr-none' : 'bg-white dark:bg-slate-800 text-gray-900 dark:text-white rounded-tl-none'}">${String(m.text || '').startsWith('[IMG]') ? `<img src="${m.text.slice(5)}" class="max-w-[200px] max-h-52 rounded-xl cursor-pointer" onclick="window.open(this.src,'_blank')" />` : `<p>${escapeHTML(m.text)}</p>`}<div class="text-[9px] opacity-60 mt-0.5 text-left">${m.time} ${m.from === 'me' ? '✓✓' : ''}</div></div></div>`).join('') : '<p class="text-xs text-center text-gray-400 py-8">ابدأ المحادثة الخاصة الآن...</p>';
       box.scrollTop = box.scrollHeight;
     }
 
     // ==================== INIT & EVENT LISTENERS ====================
     document.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
-      renderRooms(); updateUserUI(); updateNotifUI(); fetchOnlineUsers(); syncRoomsFromDB(); subscribeGlobalDMs();
+      renderRooms(); updateUserUI(); updateNotifUI(); fetchOnlineUsers(); syncRoomsFromDB(); subscribeGlobalDMs(); subscribePresenceRealtime(); setInterval(() => { if (!document.getElementById('chat-view').classList.contains('hidden')) { syncUserToDB(); fetchOnlineUsers(); } }, 20000);
 
       function showDirectoryScreen() {
         document.getElementById('welcome-login-view').classList.add('hidden');
@@ -2283,25 +2548,58 @@
         showToast(`أهلاً بك يا ${name}!`, 'success');
       });
 
+      let currentAuthMode = 'login';
       window.openLoginModalMode = function(tab = 'guest', mode = 'login') {
+        currentAuthMode = mode;
         openLoginModal(tab);
+        const nameWrap = document.getElementById('member-name-wrap');
+        const nameInp = document.getElementById('input-member-name');
+        if (nameWrap) nameWrap.classList.toggle('hidden', mode === 'login');
+        if (nameInp) nameInp.required = (mode === 'register');
         const submitBtn = document.querySelector('#member-login-form button[type="submit"]');
         if (submitBtn) submitBtn.textContent = mode === 'register' ? 'إنشاء عضوية جديدة الآن' : 'تسجيل الدخول';
+        try {
+          const rem = JSON.parse(localStorage.getItem('sahar_remember_creds') || 'null');
+          if (rem && mode === 'login') {
+            document.getElementById('input-member-email').value = rem.email || '';
+            document.getElementById('input-member-pass').value = rem.password || '';
+          }
+        } catch (e) {}
       };
 
       document.getElementById('member-login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email = document.getElementById('input-member-email').value.trim().toLowerCase();
-        const name = document.getElementById('input-member-name').value.trim();
+        const identifier = document.getElementById('input-member-email').value.trim().toLowerCase();
+        const inputName = document.getElementById('input-member-name').value.trim();
         const password = document.getElementById('input-member-pass').value;
-        if (!email || !name || !password) return;
+        const rememberMe = document.getElementById('input-remember-me')?.checked;
+        if (!identifier || !password) return;
+        if (currentAuthMode === 'register' && !inputName) { showToast('اكتب الاسم المستعار للتسجيل', 'warn'); return; }
 
         let existingAcc = null;
         if (sb) {
           try {
-            const { data } = await sb.from('room_messages').select('*').eq('room_id', '__accounts__').eq('text', email).limit(1);
+            const { data } = await sb.from('room_messages').select('*').eq('room_id', '__accounts__').eq('text', identifier).limit(1);
             if (data && data.length > 0) existingAcc = data[0];
+            if (!existingAcc) {
+              const { data: allAccs } = await sb.from('room_messages').select('*').eq('room_id', '__accounts__').order('created_at', { ascending: false }).limit(100);
+              if (allAccs) {
+                existingAcc = allAccs.find(r => (r.extra_json?.email || '').toLowerCase() === identifier || (r.extra_json?.name || '').toLowerCase() === identifier) || null;
+              }
+            }
           } catch (err) {}
+        }
+
+        if (!existingAcc) {
+          try {
+            const localAccs = JSON.parse(localStorage.getItem('sahar_saved_accounts_v1') || '{}');
+            if (localAccs[identifier]) existingAcc = { extra_json: localAccs[identifier] };
+          } catch (e) {}
+        }
+
+        if (currentAuthMode === 'register' && existingAcc) {
+          showToast('هذا البريد أو الاسم مسجل بالفعل — اضغط تسجيل الدخول', 'warn');
+          return;
         }
 
         if (existingAcc) {
@@ -2310,29 +2608,75 @@
             showToast('البريد الإلكتروني أو كلمة المرور غير صحيحة', 'warn');
             return;
           }
-          state.currentUser.id = existingAcc.extra_json?.userId || state.currentUser.id;
-        } else {
-          const newUid = 'u-' + Math.random().toString(36).slice(2, 10);
-          state.currentUser.id = newUid;
+          const uid = existingAcc.extra_json?.userId || state.currentUser.id;
+          state.currentUser.id = uid;
+          state.currentUser.email = (existingAcc.extra_json?.email || identifier).toLowerCase();
+          state.currentUser.name = existingAcc.extra_json?.name || inputName || identifier;
+          state.currentUser.password = password;
+          state.currentUser.isMember = true;
+
+          // Restore saved profile from chat_users before syncing
           if (sb) {
             try {
-              await sb.from('room_messages').insert({
+              const { data: dbUser } = await sb.from('chat_users').select('*').eq('id', uid).maybeSingle();
+              if (dbUser) {
+                const { cleanBio, meta } = unpackBioAndMeta(dbUser.bio);
+                state.currentUser.name = dbUser.name || state.currentUser.name;
+                state.currentUser.rankId = dbUser.rank_id || 'member';
+                state.currentUser.level = dbUser.level || 10;
+                state.currentUser.coins = dbUser.coins ?? 500;
+                state.currentUser.photo = dbUser.photo || null;
+                state.currentUser.coverPhoto = meta.cover || null;
+                state.currentUser.country = meta.country || 'مصر';
+                state.currentUser.gender = dbUser.gender || 'ذكر';
+                state.currentUser.frame = dbUser.frame || 'frame-none';
+                state.currentUser.color = dbUser.color || '#0ea5e9';
+                state.currentUser.bio = cleanBio || state.currentUser.bio;
+              }
+            } catch (e) {}
+          }
+        } else {
+          if (currentAuthMode === 'login' && identifier !== OWNER_EMAIL) {
+            showToast('الحساب غير موجود — اضغط إنشاء عضوية جديدة أولاً', 'warn');
+            return;
+          }
+          const newUid = 'u-' + Math.random().toString(36).slice(2, 10);
+          const finalName = inputName || identifier.split('@')[0];
+          state.currentUser.id = newUid;
+          state.currentUser.email = identifier;
+          state.currentUser.name = finalName;
+          state.currentUser.password = password;
+          state.currentUser.isMember = true;
+          state.currentUser.rankId = (identifier === OWNER_EMAIL) ? 'owner' : 'member';
+          state.currentUser.level = (identifier === OWNER_EMAIL) ? 99 : 10;
+          state.currentUser.coins = (identifier === OWNER_EMAIL) ? 999999999 : 500;
+
+          const accPayload = { email: identifier, password, userId: newUid, name: finalName };
+          try {
+            const localAccs = JSON.parse(localStorage.getItem('sahar_saved_accounts_v1') || '{}');
+            localAccs[identifier] = accPayload;
+            localStorage.setItem('sahar_saved_accounts_v1', JSON.stringify(localAccs));
+          } catch (e) {}
+
+          if (sb) {
+            try {
+              const { error } = await sb.from('room_messages').insert({
                 room_id: '__accounts__',
                 msg_type: 'account',
-                text: email,
-                user_json: { name },
-                extra_json: { email, password, userId: newUid, name }
+                text: identifier,
+                user_json: { name: finalName },
+                extra_json: accPayload
               });
+              if (error) console.warn('Account save error:', error);
             } catch (err) {}
           }
         }
 
-        state.currentUser.email = email;
-        state.currentUser.name = name;
-        state.currentUser.password = password;
-        state.currentUser.isMember = true;
+        if (rememberMe) {
+          try { localStorage.setItem('sahar_remember_creds', JSON.stringify({ email: state.currentUser.email, password })); } catch (e) {}
+        }
 
-        if (email === OWNER_EMAIL) {
+        if (state.currentUser.email === OWNER_EMAIL) {
           state.currentUser.rankId = 'owner';
           state.currentUser.level = 99;
           state.currentUser.coins = 999999999;
@@ -2340,14 +2684,14 @@
           state.currentUser.color = '#18181b';
           showToast('👑 مرحباً بك! أنتِ الأونر الوحيد وروبيك لا نهائي ∞', 'success');
         } else {
-          state.currentUser.rankId = 'member';
-          state.currentUser.level = 10;
-          showToast(`أهلاً بك يا ${name} 💠`, 'success');
+          showToast(`أهلاً بك يا ${state.currentUser.name} 💠`, 'success');
         }
 
         await syncUserToDB();
+        await fetchOnlineUsers();
         updateUserUI();
         subscribeGlobalDMs();
+        subscribePresenceRealtime();
         document.getElementById('login-modal').classList.add('hidden');
         showDirectoryScreen();
       });
@@ -2516,7 +2860,30 @@
         const t = TRIVIA_QUESTIONS[Math.floor(Math.random() * TRIVIA_QUESTIONS.length)];
         sendRoomPayload('trivia', t.q, { question: t.q, options: t.options, answer: t.answer, solved: false });
       });
-      document.getElementById('menu-wall').addEventListener('click', () => { document.getElementById('room-dropdown-menu').classList.add('hidden'); openNewsModal(); });
+      document.getElementById('menu-wall').addEventListener('click', () => { document.getElementById('room-dropdown-menu').classList.add('hidden'); openWallModal(); });
+      document.getElementById('menu-themes').addEventListener('click', () => { document.getElementById('room-dropdown-menu').classList.add('hidden'); openThemesModal(); });
+      document.getElementById('menu-clear-room').addEventListener('click', async () => {
+        if (state.currentUser.rankId !== 'owner') return;
+        document.getElementById('room-dropdown-menu').classList.add('hidden');
+        state.messagesByRoom[state.currentRoom.id] = [{ id: 'sys-clr-' + Date.now(), type: 'topic', text: '🧹 تم تنظيف الغرفة بواسطة الأونر.' }];
+        saveRoomCache(state.currentRoom.id);
+        renderChatMessages();
+        showToast('تم تنظيف الغرفة بنجاح 🧹', 'success');
+      });
+      document.getElementById('shortcuts-list').innerHTML = CHAT_SHORTCUTS.map(s => `<button type="button" onclick="insertShortcut('${s.text}')" class="w-full text-right p-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800 flex items-center justify-between gap-2"><span class="truncate font-bold">${s.text}</span><span class="px-1.5 py-0.5 bg-sky-100 text-sky-700 rounded text-[10px] font-extrabold shrink-0">${s.code}</span></button>`).join('');
+      document.getElementById('btn-shortcuts-toggle').addEventListener('click', () => document.getElementById('shortcuts-picker').classList.toggle('hidden'));
+      document.getElementById('chat-photo-upload').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = async (ev) => {
+          const imgData = await compressImageDataUrl(ev.target.result, 640, 640, 0.72);
+          sendRoomPayload('photo', '📷 صورة', { imageData: imgData });
+          playPing(720);
+        };
+        r.readAsDataURL(f);
+        e.target.value = '';
+      });
+      try { const savedTheme = localStorage.getItem('sahar_chat_theme'); if (savedTheme && savedTheme !== 'default') applyChatTheme(savedTheme); } catch (e) {}
       document.getElementById('menu-horoscope').addEventListener('click', () => {
         document.getElementById('room-dropdown-menu').classList.add('hidden');
         openSideModal('🌙 حظك اليوم', '<div class="grid grid-cols-2 gap-2 text-xs"><div class="p-2.5 rounded-xl bg-purple-50">♈ الحمل: يوم جميل وموفق!</div><div class="p-2.5 rounded-xl bg-sky-50">♉ الثور: خبر مفرح قريباً.</div></div>');
@@ -2544,7 +2911,7 @@
       });
       document.getElementById('btn-view-all-notifs-bar').addEventListener('click', () => document.getElementById('btn-nav-notifs').click());
 
-      document.getElementById('btn-bottom-online').addEventListener('click', openCategorizedOnlineModal);
+      document.getElementById('btn-bottom-online').addEventListener('click', async () => { await fetchOnlineUsers(); openCategorizedOnlineModal('online'); });
       document.getElementById('btn-bottom-rooms').addEventListener('click', backToDirectory);
       document.getElementById('btn-bottom-register').addEventListener('click', () => openLoginModal('member'));
       document.getElementById('btn-bottom-settings').addEventListener('click', () => openProfileModal());
@@ -2614,7 +2981,7 @@
         state.listening = !state.listening;
         document.getElementById('listen-label').textContent = state.listening ? 'مفعّل' : 'استماع';
       });
-      document.getElementById('btn-close-side-modal').addEventListener('click', () => document.getElementById('side-modal').classList.add('hidden'));
+      document.getElementById('btn-close-side-modal').addEventListener('click', () => { window._onlineModalOpen = false; document.getElementById('side-modal').classList.add('hidden'); });
 
       // User Action Modal buttons
       document.getElementById('uam-btn-close').addEventListener('click', () => document.getElementById('user-action-modal').classList.add('hidden'));
@@ -2628,11 +2995,13 @@
       document.getElementById('uam-btn-like').addEventListener('click', () => {
         const el = document.getElementById('uam-likes-count');
         el.textContent = Number(el.textContent || 0) + 1;
+        persistProfileLikeOrStar(state.selectedUserForAction, 'likes');
         showToast(`👍 أرسلت إعجاباً لـ ${state.selectedUserForAction.name}!`, 'success');
       });
       document.getElementById('uam-btn-star').addEventListener('click', () => {
         const el = document.getElementById('uam-stars-count');
         el.textContent = Number(el.textContent || 0) + 1;
+        persistProfileLikeOrStar(state.selectedUserForAction, 'stars');
         showToast(`⭐ أرسلت نجمة لـ ${state.selectedUserForAction.name}!`, 'success');
       });
       const handleProfileReport = async () => {
@@ -2665,8 +3034,14 @@
       document.getElementById('uam-btn-mute').addEventListener('click', () => {
         if (state.currentUser.rankId !== 'owner') return;
         const nm = state.selectedUserForAction.name;
-        if (!state.mutedUsers.includes(nm)) state.mutedUsers.push(nm);
-        document.getElementById('user-action-modal').classList.add('hidden'); renderChatMessages(); showToast(`🔇 تم كتم ${nm}`, 'warn');
+        const idx = state.mutedUsers.indexOf(nm);
+        if (idx === -1) { state.mutedUsers.push(nm); showToast(`🔇 تم كتم ${nm}`, 'warn'); }
+        else { state.mutedUsers.splice(idx, 1); showToast(`🔊 تم فك الكتم عن ${nm}`, 'success'); }
+        document.getElementById('user-action-modal').classList.add('hidden'); renderChatMessages();
+      });
+      document.getElementById('menu-edit-topic').addEventListener('click', () => {
+        document.getElementById('room-dropdown-menu').classList.add('hidden');
+        editRoomTopicPrompt();
       });
       document.getElementById('uam-btn-ban-admin').addEventListener('click', () => {
         document.getElementById('user-action-modal').classList.add('hidden');
@@ -2688,6 +3063,23 @@
       });
       document.getElementById('btn-dm-close-all').addEventListener('click', () => { state.dmClosedAll = !state.dmClosedAll; updateDmPrivacyUI(); });
       document.getElementById('btn-dm-report').addEventListener('click', () => { showToast('🚩 تم إرسال البلاغ للأونر', 'warn'); });
+      document.getElementById('dm-photo-upload').addEventListener('change', (e) => {
+        if (state.dmClosedAll || state.dmBlockedUsers.includes(state.activeDmUser.name)) return;
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = async (ev) => {
+          const imgData = await compressImageDataUrl(ev.target.result, 540, 540, 0.72);
+          const payloadTxt = '[IMG]' + imgData;
+          const key = state.activeDmUser.name; state.dmHistory[key] = state.dmHistory[key] || [];
+          state.dmHistory[key].push({ from: 'me', text: payloadTxt, time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) });
+          renderDmMessages(); playPing(740);
+          if (sb && state.activeDmUser.id) {
+            try { await sb.from('direct_messages').insert({ sender_id: state.currentUser.id, sender_name: state.currentUser.name, receiver_id: state.activeDmUser.id, text: payloadTxt }); } catch (err) {}
+          }
+        };
+        r.readAsDataURL(f);
+        e.target.value = '';
+      });
       document.getElementById('dm-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (state.dmClosedAll || state.dmBlockedUsers.includes(state.activeDmUser.name)) return;

@@ -317,6 +317,12 @@
           <button id="menu-games" class="w-full px-4 py-2.5 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-slate-800">
             <span>🎮 أتوبيس كومبليت ومسابقات</span><span class="text-gray-400">‹</span>
           </button>
+          <button id="menu-fortune-wheel" class="w-full px-4 py-2.5 flex items-center justify-between hover:bg-amber-50 dark:hover:bg-slate-800 font-bold text-amber-600">
+            <span>🎡 عجلة الحظ اليومية (جوائز!)</span><span class="text-gray-400">‹</span>
+          </button>
+          <button id="menu-royal-announce" class="hidden w-full px-4 py-2.5 flex items-center justify-between hover:bg-zinc-900/5 dark:hover:bg-slate-800 font-bold text-purple-700">
+            <span>👑 إعلان ملكي عاجل (أونر)</span><span class="text-gray-400">‹</span>
+          </button>
           <button id="menu-wall" class="w-full px-4 py-2.5 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-slate-800">
             <span>📝 حائط المنشورات</span><span class="text-gray-400">‹</span>
           </button>
@@ -809,6 +815,7 @@
             <button id="uam-btn-friend" class="py-2 bg-emerald-500 text-white rounded-xl text-xs font-bold">🤝 إضافة صديق</button>
             <button id="uam-btn-nudge" class="py-2 bg-gray-100 dark:bg-slate-800 rounded-xl text-xs font-bold">👋 نكز</button>
             <button id="uam-btn-follow" class="col-span-2 py-2 bg-slate-200 dark:bg-slate-700 rounded-xl text-xs font-bold">+ متابعة العضو</button>
+            <button id="uam-btn-compat" class="col-span-2 py-2 bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-xl text-xs font-extrabold shadow">💘 احسب نسبة التوافق بيننا</button>
           </div>
 
           <div id="uam-admin-box" class="hidden p-3 rounded-xl bg-zinc-950 text-white border border-amber-400/50 space-y-2 text-right">
@@ -1305,9 +1312,34 @@
           });
           dataMapped.forEach(u => {
             const prev = mergedMap.get(u.id);
-            if (!prev || (u.lastSeen && (!prev.lastSeen || u.lastSeen >= prev.lastSeen))) mergedMap.set(u.id, u);
+            if (!prev) {
+              mergedMap.set(u.id, u);
+            } else {
+              const newer = (u.lastSeen && (!prev.lastSeen || u.lastSeen >= prev.lastSeen));
+              const base = newer ? u : prev;
+              const other = newer ? prev : u;
+              mergedMap.set(u.id, {
+                ...base,
+                photo: base.photo || other.photo || null,
+                coverPhoto: base.coverPhoto || other.coverPhoto || null,
+                bio: base.bio || other.bio || ''
+              });
+            }
           });
         }
+        // Also include any past speakers from current room messages who aren't in mergedMap yet (as offline)
+        const roomMsgs = state.messagesByRoom[state.currentRoom?.id] || [];
+        roomMsgs.forEach(m => {
+          const u = m.user;
+          if (u && u.id && u.name && !mergedMap.has(u.id)) {
+            mergedMap.set(u.id, {
+              id: u.id, name: u.name, rankId: u.rankId || 'guest', level: u.level || 1,
+              color: u.color || '#0ea5e9', frame: u.frame || 'frame-none',
+              photo: u.photo || null, coverPhoto: null, coins: u.rankId === 'owner' ? 999999999 : (u.rankId === 'guest' ? 0 : 500),
+              isOnlineNow: false, country: 'مصر', gender: 'ذكر', bio: 'عضو في شات سهر العرب'
+            });
+          }
+        });
         state.onlineUsers = Array.from(mergedMap.values()).sort((a, b) => (b.level || 1) - (a.level || 1));
         if (state.onlineUsers.length || data) {
 
@@ -1454,6 +1486,7 @@
       document.getElementById('menu-owner-panel').classList.toggle('hidden', !canBan);
       const clrBtn = document.getElementById('menu-clear-room'); if (clrBtn) clrBtn.classList.toggle('hidden', !isOwner);
       const topBtn = document.getElementById('menu-edit-topic'); if (topBtn) topBtn.classList.toggle('hidden', !isOwner);
+      const royBtn = document.getElementById('menu-royal-announce'); if (royBtn) royBtn.classList.toggle('hidden', !isOwner);
       document.getElementById('btn-owner-panel-strip').classList.toggle('hidden', !canBan);
       document.getElementById('btn-owner-panel-strip').classList.toggle('flex', canBan);
       document.getElementById('owner-status-card').classList.toggle('hidden', !isOwner);
@@ -1720,6 +1753,15 @@
               <button onclick="playLoveDice('${m.id}')" class="px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[11px] shadow transition">
                 اضغط للانضمام واللعب 🎲
               </button>
+            </div>
+          `;
+        }
+
+        if (m.type === 'royal_announce') {
+          return `
+            <div class="m-2 bg-gradient-to-r from-zinc-950 via-amber-950 to-zinc-950 text-amber-200 border-2 border-amber-400 rounded-2xl p-3.5 text-center shadow-lg">
+              <div class="text-xs font-extrabold text-amber-400 mb-1">👑 إعلان ملكي من إدارة شات سهر العرب 👑</div>
+              <p class="text-sm font-extrabold text-white">${escapeHTML(m.text)}</p>
             </div>
           `;
         }
@@ -2014,6 +2056,60 @@
       };
       r.readAsDataURL(f);
     };
+
+    window.openFortuneWheelModal = function() {
+      openSideModal('🎡 عجلة الحظ اليومية', `
+        <div class="text-center space-y-3 py-2">
+          <div id="wheel-spinner" class="w-36 h-36 mx-auto rounded-full border-8 border-amber-400 bg-gradient-to-tr from-sky-500 via-purple-600 to-pink-500 flex items-center justify-center text-4xl shadow-xl transition-transform duration-1000">🎡</div>
+          <p id="wheel-result-text" class="text-xs font-bold text-gray-600 dark:text-gray-300">لف العجلة واكسب نقاط خبرة أو لقب مميز!</p>
+          <button type="button" onclick="spinFortuneWheel()" class="w-full py-2.5 bg-gradient-to-r from-amber-500 to-pink-500 text-white rounded-xl font-extrabold text-sm shadow">لف العجلة الآن ✨</button>
+        </div>
+      `);
+    };
+    window.spinFortuneWheel = function() {
+      const now = Date.now();
+      if (window._lastWheelSpin && now - window._lastWheelSpin < 60000) {
+        showToast('انتظر دقيقة قبل اللفة القادمة ⏳', 'warn');
+        return;
+      }
+      window._lastWheelSpin = now;
+      const el = document.getElementById('wheel-spinner');
+      if (el) el.style.transform = `rotate(${720 + Math.floor(Math.random() * 360)}deg)`;
+      const prizes = [
+        { label: '+50 نقطة خبرة (XP) ⚡', xp: 50, ruby: 0 },
+        { label: '+100 روبي هدية 💎', xp: 10, ruby: 100 },
+        { label: 'لقب نجم السهرة 🌟 (+30 XP)', xp: 30, ruby: 0 },
+        { label: '+250 روبي ذهبي 👑', xp: 20, ruby: 250 }
+      ];
+      const won = prizes[Math.floor(Math.random() * prizes.length)];
+      setTimeout(() => {
+        if (state.currentUser.rankId !== 'guest' && won.ruby > 0) {
+          if (state.currentUser.rankId !== 'owner') state.currentUser.coins += won.ruby;
+        }
+        gainXP(won.xp);
+        const res = document.getElementById('wheel-result-text');
+        if (res) res.innerHTML = `<span class="text-emerald-600 font-extrabold text-sm">🎉 مبروك! كسبت: ${won.label}</span>`;
+        sendRoomPayload('chat', `🎡 لف عجلة الحظ وكسب: ${won.label}!`);
+        playPing(900);
+      }, 950);
+    };
+    window.openRoyalAnnounceModal = function() {
+      if (state.currentUser.rankId !== 'owner') return;
+      openSideModal('👑 إعلان ملكي عاجل', `
+        <div class="space-y-3">
+          <textarea id="royal-ann-input" rows="3" dir="rtl" placeholder="اكتبي الإعلان الملكي ليظهر للجميع بإطار ذهبي..." class="w-full px-3 py-2 rounded-xl border border-amber-400 bg-gray-50 dark:bg-slate-800 text-xs"></textarea>
+          <button type="button" onclick="sendRoyalAnnounce()" class="w-full py-2.5 bg-zinc-950 text-amber-300 border border-amber-400 rounded-xl text-xs font-extrabold">إرسال الإعلان الملكي 👑</button>
+        </div>
+      `);
+    };
+    window.sendRoyalAnnounce = function() {
+      if (state.currentUser.rankId !== 'owner') return;
+      const txt = (document.getElementById('royal-ann-input')?.value || '').trim();
+      if (!txt) return;
+      document.getElementById('side-modal').classList.add('hidden');
+      sendRoomPayload('royal_announce', txt);
+      playPing(940);
+    };
     function openThemesModal() {
       openSideModal('🎨 ثيمات الشات (السمات)', CHAT_THEMES.map(t => `
         <button type="button" onclick="applyChatTheme('${t.id}')" class="w-full p-3 rounded-xl border border-gray-200 dark:border-slate-700 flex items-center justify-between hover:border-sky-500">
@@ -2194,8 +2290,8 @@
     }
 
     window._onlineModalOpen = false;
-    window._onlineFilterTab = 'online';
-    function openCategorizedOnlineModal(filterTab = 'online') {
+    window._onlineFilterTab = 'all';
+    function openCategorizedOnlineModal(filterTab = 'all') {
       window._onlineModalOpen = true;
       window._onlineFilterTab = filterTab;
       const allUsers = state.onlineUsers.length ? state.onlineUsers : [{ ...state.currentUser, isOnlineNow: true }];
@@ -2209,7 +2305,7 @@
       openSideModal(`المتواجدون (${onlineList.length} متصل)`, `
         <div class="grid grid-cols-3 gap-1.5 mb-2.5 text-[11px] font-extrabold">
           <button type="button" onclick="openCategorizedOnlineModal('all')" class="py-1.5 rounded-xl border ${filterTab === 'all' ? 'border-sky-500 bg-sky-50 text-sky-700' : 'border-gray-200 text-gray-500'}">الكل (${allUsers.length})</button>
-          <button type="button" onclick="openCategorizedOnlineModal('online')" class="py-1.5 rounded-xl border ${filterTab === 'online' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-500'}">🟢 متصل (${onlineList.length})</button>
+          <button type="button" onclick="openCategorizedOnlineModal('all')" class="py-1.5 rounded-xl border ${filterTab === 'online' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-500'}">🟢 متصل (${onlineList.length})</button>
           <button type="button" onclick="openCategorizedOnlineModal('offline')" class="py-1.5 rounded-xl border ${filterTab === 'offline' ? 'border-gray-500 bg-gray-100 text-gray-700' : 'border-gray-200 text-gray-500'}">💤 غير متصل (${offlineList.length})</button>
         </div>
         <input type="text" dir="rtl" placeholder="تصفية المتصلين بالاسم..." oninput="document.querySelectorAll('.online-user-row').forEach(el => el.style.display = el.dataset.name.includes(this.value.trim()) ? 'flex' : 'none')" class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs mb-3" />
@@ -2726,6 +2822,12 @@
                 state.currentUser.color = dbUser.color || '#0ea5e9';
                 state.currentUser.bio = cleanBio || state.currentUser.bio;
               }
+              const { data: pr } = await sb.from('room_messages').select('extra_json').eq('room_id', '__presence__').eq('text', uid).limit(1);
+              if (pr && pr.length && pr[0].extra_json) {
+                const p = pr[0].extra_json;
+                if (!state.currentUser.photo && p.photo) state.currentUser.photo = p.photo;
+                if (!state.currentUser.coverPhoto && p.coverPhoto) state.currentUser.coverPhoto = p.coverPhoto;
+              }
             } catch (e) {}
           }
         } else {
@@ -2955,6 +3057,8 @@
       document.getElementById('menu-kobar').addEventListener('click', () => { document.getElementById('room-dropdown-menu').classList.add('hidden'); openLeaderboardModal('kobar'); });
       document.getElementById('menu-athreya').addEventListener('click', () => { document.getElementById('room-dropdown-menu').classList.add('hidden'); openLeaderboardModal('athreya'); });
       document.getElementById('menu-active').addEventListener('click', () => { document.getElementById('room-dropdown-menu').classList.add('hidden'); openLeaderboardModal('active'); });
+      document.getElementById('menu-fortune-wheel').addEventListener('click', () => { document.getElementById('room-dropdown-menu').classList.add('hidden'); openFortuneWheelModal(); });
+      document.getElementById('menu-royal-announce').addEventListener('click', () => { document.getElementById('room-dropdown-menu').classList.add('hidden'); openRoyalAnnounceModal(); });
       document.getElementById('menu-games').addEventListener('click', () => {
         document.getElementById('room-dropdown-menu').classList.add('hidden');
         const t = TRIVIA_QUESTIONS[Math.floor(Math.random() * TRIVIA_QUESTIONS.length)];
@@ -3120,6 +3224,14 @@
       document.getElementById('uam-give-ruby-5000').addEventListener('click', () => { if (state.selectedUserForAction?.id) ownerGiveRewards(state.selectedUserForAction.id, 5000, 1); });
       document.getElementById('uam-btn-nudge').addEventListener('click', () => { document.getElementById('user-action-modal').classList.add('hidden'); sendRoomPayload('chat', `👋 قام بنكز @${state.selectedUserForAction.name}!`); });
       document.getElementById('uam-btn-follow').addEventListener('click', () => { showToast(`✅ بدأت متابعة ${state.selectedUserForAction.name}!`, 'success'); });
+      document.getElementById('uam-btn-compat').addEventListener('click', () => {
+        const target = state.selectedUserForAction;
+        if (!target) return;
+        const pct = 65 + ((state.currentUser.name.length * 7 + target.name.length * 13) % 35);
+        document.getElementById('user-action-modal').classList.add('hidden');
+        sendRoomPayload('chat', `💘 مقياس التوافق بين ${state.currentUser.name} و ${target.name} هو ${pct}%! ✨`);
+        showToast(`💘 نسبة التوافق بينكما: ${pct}%!`, 'success');
+      });
       document.getElementById('uam-btn-gift').addEventListener('click', () => { document.getElementById('user-action-modal').classList.add('hidden'); openGiftsModal(state.selectedUserForAction.name); });
       document.getElementById('uam-btn-friend').addEventListener('click', () => {
         const nm = state.selectedUserForAction.name;

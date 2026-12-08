@@ -819,6 +819,7 @@
               <button id="uam-btn-device-ban" class="hidden col-span-2 py-2 bg-rose-900 text-amber-200 border border-amber-400/50 rounded-xl text-xs font-extrabold">📵 حظر الجهاز بالكامل</button>
             </div>
             <div id="uam-owner-extras" class="hidden space-y-2 pt-2 border-t border-white/15">
+              <div id="uam-owner-telemetry" class="p-2 rounded-lg bg-zinc-900 border border-white/10 text-[11px] text-gray-300 space-y-0.5"></div>
               <div class="flex items-center gap-2">
                 <span class="text-[11px] font-bold text-gray-300">الرتبة:</span>
                 <select id="uam-owner-rank-select" class="flex-1 px-2 py-1.5 rounded-lg bg-zinc-900 border border-white/20 text-xs font-bold text-white"></select>
@@ -1042,7 +1043,7 @@
         rankId: 'guest',
         level: 1,
         xp: 20,
-        coins: 500,
+        coins: 0,
         msgs: 0,
         gifts: 0,
         isMember: false,
@@ -1131,9 +1132,21 @@
         img.src = dataUrl;
       });
     }
+    function getDeviceSummary() {
+      const ua = navigator.userAgent || '';
+      const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iPhone/iPad' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'Mac' : 'جهاز غير معروف';
+      const br = /Edg/i.test(ua) ? 'Edge' : /Chrome/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : /Firefox/i.test(ua) ? 'Firefox' : 'متصفح';
+      return `${os} • ${br}`;
+    }
+    function getReferrerHost() {
+      try { return document.referrer ? new URL(document.referrer).hostname : 'رابط مباشر'; } catch (e) { return 'رابط مباشر'; }
+    }
     function packBioWithMeta(u) {
       const meta = {
         dev: DEVICE_ID,
+        deviceInfo: u.deviceInfo || getDeviceSummary(),
+        tz: u.tz || (Intl.DateTimeFormat().resolvedOptions().timeZone || 'غير محدد'),
+        ref: u.ref || getReferrerHost(),
         cover: u.coverPhoto || null,
         country: u.country || 'مصر',
         joinDate: u.joinDate || new Date().toISOString().slice(0, 10),
@@ -1226,7 +1239,7 @@
             return {
               id: u.id, email: u.email, name: u.name, gender: u.gender || 'ذكر', age: u.age,
               rankId: safeRank, level: isRealOwner ? 99 : (u.level || 1),
-              coins: isRealOwner ? 999999999 : (u.coins ?? 500),
+              coins: isRealOwner ? 999999999 : (safeRank === 'guest' ? 0 : (u.coins ?? 500)),
               msgs: u.msgs || 0, gifts: u.gifts || 0, banned: !!u.banned,
               color: u.color || '#0ea5e9', textColor: u.text_color || '#1f2937',
               fontFamily: u.font_family || 'Cairo', fontSize: u.font_size || '14px',
@@ -1234,6 +1247,7 @@
               coverPhoto: meta.cover || null, country: meta.country || 'مصر',
               joinDate: meta.joinDate || (u.created_at ? String(u.created_at).slice(0, 10) : '2026-12-07'),
               likes: meta.likes || 0, stars: meta.stars || 0,
+              deviceInfo: meta.deviceInfo || 'غير متاح', tz: meta.tz || 'غير محدد', ref: meta.ref || 'رابط مباشر',
               lastSeen: u.last_seen || '',
               isOnlineNow: (u.id === state.currentUser.id) || (u.last_seen ? (Date.now() - new Date(u.last_seen).getTime() < 180000) : false),
               bio: cleanBio
@@ -1287,7 +1301,7 @@
 
     function gainXP(amount) {
       state.currentUser.xp += amount;
-      if (state.currentUser.rankId === 'owner') state.currentUser.coins = 999999999; else state.currentUser.coins += amount * 5;
+      if (state.currentUser.rankId === 'owner') state.currentUser.coins = 999999999; else if (state.currentUser.rankId !== 'guest') state.currentUser.coins += amount * 5;
       if (state.currentUser.xp >= 100) {
         state.currentUser.xp -= 100;
         if (state.currentUser.rankId !== 'owner') state.currentUser.level += 1;
@@ -1836,7 +1850,10 @@
         body.innerHTML = users.length ? users.map(u => `
           <div class="p-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <div class="font-extrabold text-sm">${getRankObj(u.rankId).badge} ${u.name}</div>
+              <div>
+                <div class="font-extrabold text-sm">${getRankObj(u.rankId).badge} ${u.name}</div>
+                ${isOwner ? `<div class="text-[10px] text-gray-500">📱 ${escapeHTML(u.deviceInfo || '-')} • 🌍 ${escapeHTML(u.tz || '-')} • 🔗 ${escapeHTML(u.ref || 'رابط مباشر')}</div>` : ''}
+              </div>
               <div class="flex gap-1">
                 <button onclick="ownerToggleBan('${u.id}', ${!u.banned})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${u.banned ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
                   ${u.banned ? 'فك الحظر' : '⛔ حظر'}
@@ -2361,6 +2378,8 @@
       document.getElementById('uam-owner-extras').classList.toggle('hidden', !isOwner || found.rankId === 'owner');
 
       if (isOwner) {
+        const tel = document.getElementById('uam-owner-telemetry');
+        if (tel) tel.innerHTML = `<div>📱 الجهاز: <b class="text-white">${escapeHTML(found.deviceInfo || 'غير متاح')}</b></div><div>🌍 المنطقة: <b class="text-white">${escapeHTML(found.country || 'مصر')} (${escapeHTML(found.tz || '-')})</b></div><div>🔗 مصدر الدخول: <b class="text-amber-300">${escapeHTML(found.ref || 'رابط مباشر')}</b></div><div>🆔 نوع الدخول: <b class="text-sky-300">${found.rankId === 'guest' ? 'زائر (0 روبي)' : 'عضوية مسجلة'}</b></div>`;
         document.getElementById('uam-owner-rank-select').innerHTML = RANKS.filter(r => r.id !== 'owner').map(r => `<option value="${r.id}" ${found.rankId === r.id ? 'selected' : ''}>${r.badge} ${r.name} (Lv.${r.level})</option>`).join('');
       }
       document.getElementById('uam-other-actions').classList.toggle('hidden', isSelf);
@@ -2540,9 +2559,23 @@
         e.preventDefault();
         const name = document.getElementById('input-guest-name').value.trim();
         if (!name) return;
-        state.currentUser.name = name; state.currentUser.gender = document.getElementById('input-guest-gender').value; state.currentUser.age = document.getElementById('input-guest-age').value;
-        state.currentUser.rankId = 'guest'; state.currentUser.level = 1;
-        await syncUserToDB(); updateUserUI();
+        if (!String(state.currentUser.id || '').startsWith('g-')) {
+          state.currentUser.id = 'g-' + Math.random().toString(36).slice(2, 10);
+        }
+        state.currentUser.email = '';
+        state.currentUser.password = '';
+        state.currentUser.isMember = false;
+        state.currentUser.photo = null;
+        state.currentUser.coverPhoto = null;
+        state.currentUser.frame = 'frame-none';
+        state.currentUser.color = '#0ea5e9';
+        state.currentUser.name = name;
+        state.currentUser.gender = document.getElementById('input-guest-gender').value;
+        state.currentUser.age = document.getElementById('input-guest-age').value;
+        state.currentUser.rankId = 'guest';
+        state.currentUser.level = 1;
+        state.currentUser.coins = 0;
+        await syncUserToDB(); await fetchOnlineUsers(); updateUserUI();
         document.getElementById('login-modal').classList.add('hidden');
         showDirectoryScreen();
         showToast(`أهلاً بك يا ${name}!`, 'success');
@@ -2785,9 +2818,16 @@
         document.getElementById('room-dropdown-menu').classList.add('hidden');
         if (state.currentUser.rankId === 'owner') document.getElementById('create-room-modal').classList.remove('hidden');
       });
-      function performFullLogout() {
-        state.currentUser.name = 'زائر'; state.currentUser.email = ''; state.currentUser.rankId = 'guest'; state.currentUser.level = 1; state.currentUser.isMember = false;
-        saveUserLocal(); updateUserUI();
+      async function performFullLogout() {
+        const oldId = state.currentUser.id;
+        if (sb && oldId) {
+          try { await sb.from('chat_users').update({ last_seen: new Date(Date.now() - 600000).toISOString() }).eq('id', oldId); } catch (e) {}
+        }
+        state.currentUser.id = 'g-' + Math.random().toString(36).slice(2, 10);
+        state.currentUser.name = 'زائر'; state.currentUser.email = ''; state.currentUser.password = '';
+        state.currentUser.rankId = 'guest'; state.currentUser.level = 1; state.currentUser.isMember = false;
+        state.currentUser.coins = 0; state.currentUser.photo = null; state.currentUser.coverPhoto = null; state.currentUser.frame = 'frame-none';
+        saveUserLocal(); updateUserUI(); await fetchOnlineUsers();
         document.getElementById('room-dropdown-menu').classList.add('hidden');
         document.getElementById('profile-modal').classList.add('hidden');
         showWelcomeScreen();

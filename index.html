@@ -237,7 +237,7 @@
         </button>
 
         <div class="hidden sm:flex items-center gap-1.5 pl-1">
-          <span class="text-xs font-extrabold text-rose-400">سهر العرب</span>
+          <span class="text-xs font-extrabold text-rose-400"><span id="chat-brand-icon">🦅</span> سهر العرب</span>
           <span class="text-lg">🦅</span>
         </div>
 
@@ -353,21 +353,34 @@
       <div id="mic-slots-container" class="flex items-center justify-center gap-3 sm:gap-5">
         <!-- 5 circular mic slots rendered by JS -->
       </div>
-      <!-- Compact Audio / Song Player Bar -->
-      <div id="radio-bar" class="w-full max-w-md bg-gray-300/80 dark:bg-slate-800 rounded-xl px-3 py-1 flex items-center justify-between text-[11px]">
-        <div class="flex items-center gap-2 truncate">
-          <button id="btn-radio-play" class="bg-indigo-400 hover:bg-indigo-500 text-white w-7 h-7 rounded-lg flex items-center justify-center font-bold shrink-0">▶</button>
-          <span class="truncate font-bold text-gray-800 dark:text-gray-200">🎵 راديو سهر العرب المباشر</span>
+      <!-- Multi-Station Audio & Radio Player Bar -->
+      <div id="radio-bar" class="w-full max-w-md bg-gray-200/90 dark:bg-slate-800 rounded-xl px-2.5 py-1.5 flex flex-col gap-1.5 text-[11px]">
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 flex-1 min-w-0">
+            <button id="btn-radio-play" class="bg-indigo-600 hover:bg-indigo-700 text-white w-7 h-7 rounded-lg flex items-center justify-center font-bold shrink-0">▶</button>
+            <select id="radio-station-select" class="flex-1 min-w-0 bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 rounded-lg px-2 py-1 text-[11px] font-bold text-gray-800 dark:text-gray-100 truncate">
+              <option value="quran">📖 إذاعة القرآن الكريم (مباشر)</option>
+              <option value="haifa">🎵 أغاني هيفاء وهبي</option>
+              <option value="nancy">🎵 أغاني نانسي عجرم</option>
+              <option value="assala">🎵 أغاني أصالة نصري</option>
+              <option value="ambient">🎶 موسيقى سهر العرب الهادئة</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btn-toggle-listen" class="bg-sky-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg"><span id="listen-label">استماع</span></button>
+            <button id="btn-radio-close" type="button" class="bg-rose-600 hover:bg-rose-700 text-white w-6 h-6 rounded-lg flex items-center justify-center font-extrabold text-xs leading-none" title="إغلاق الراديو">✕</button>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button id="btn-toggle-listen" class="bg-sky-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full"><span id="listen-label">استماع</span></button>
-          <button id="btn-radio-close" class="bg-rose-400/70 hover:bg-rose-500 text-white w-6 h-6 rounded-lg flex items-center justify-center font-bold">✕</button>
+        <audio id="radio-stream-audio" class="hidden"></audio>
+        <div id="radio-yt-wrap" class="hidden rounded-lg overflow-hidden bg-black h-28 relative">
+          <iframe id="radio-yt-iframe" class="w-full h-full" allow="autoplay; encrypted-media" allowfullscreen></iframe>
         </div>
       </div>
     </div>
 
     <!-- Chat Feed Area -->
-    <div class="relative flex-1 bg-white chat-bg overflow-hidden flex flex-col">
+    <div id="chat-feed-wrapper" class="relative flex-1 bg-white chat-bg overflow-hidden flex flex-col bg-cover bg-center">
+      <div id="chat-bg-overlay" class="hidden absolute inset-0 bg-white/75 dark:bg-slate-950/75 pointer-events-none"></div>
       <div id="chat-messages" class="relative z-10 flex-1 overflow-y-auto custom-scroll divide-y divide-gray-100 dark:divide-slate-800/70"></div>
     </div>
 
@@ -387,7 +400,7 @@
         <span class="text-xs font-extrabold text-gray-600 dark:text-gray-300">✨ ملصقات وإيموجي متحركة</span>
         <button onclick="document.getElementById('emoji-picker').classList.add('hidden')" class="text-xs font-bold text-gray-400">✕</button>
       </div>
-      <div id="stickers-row" class="flex gap-2 overflow-x-auto pb-2 mb-2 border-b border-gray-100 dark:border-slate-700 text-3xl"></div>
+      <div id="stickers-row" class="flex gap-2 overflow-x-auto overflow-y-hidden whitespace-nowrap pb-2 mb-2 border-b border-gray-100 dark:border-slate-700 text-3xl"></div>
       <div id="emoji-grid" class="grid grid-cols-7 gap-1.5 text-xl max-h-40 overflow-y-auto custom-scroll"></div>
     </div>
 
@@ -408,7 +421,8 @@
       <div class="flex-1 flex items-center bg-gray-100 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-full px-3 py-1 gap-0.5">
         <input id="chat-input" type="text" dir="rtl" lang="ar" placeholder="اكتب هنا..."
           class="flex-1 bg-transparent text-sm focus:outline-none py-1 min-w-0" />
-        <button id="btn-shortcuts-toggle" class="p-1 text-sky-500 hover:scale-110 transition text-sm" title="اختصارات الكلام">⚡</button>
+        <button id="btn-youtube-modal" type="button" class="p-1 text-red-600 hover:scale-110 transition text-sm" title="مشاركة يوتيوب">📺</button>
+        <button id="btn-shortcuts-toggle" type="button" class="p-1 text-sky-500 hover:scale-110 transition text-sm" title="اختصارات الكلام">⚡</button>
         <label class="p-1 text-emerald-600 hover:scale-110 transition cursor-pointer" title="إرسال صورة">
           <i data-lucide="image" class="w-5 h-5"></i>
           <input id="chat-photo-upload" type="file" accept="image/*" class="hidden" />
@@ -664,7 +678,9 @@
           </div>
         </div>
 
-        <button id="btn-save-profile" class="w-full py-3 bg-gradient-to-r from-sky-500 to-purple-600 text-white rounded-xl font-extrabold text-sm shadow-md">حفظ التعديلات</button>
+      </div>
+      <div class="p-3 border-t border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 shrink-0">
+        <button id="btn-save-profile" class="w-full py-2.5 bg-gradient-to-r from-sky-500 to-purple-600 text-white rounded-xl font-extrabold text-sm shadow-md">حفظ التعديلات</button>
       </div>
     </div>
   </div>
@@ -688,7 +704,7 @@
 
   <!-- 4. Side / News / Lists Modal -->
   <div id="side-modal" class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden surface-card">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden surface-card">
       <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
         <h3 id="side-modal-title" class="font-extrabold text-base">القائمة</h3>
         <button id="btn-close-side-modal" class="p-1 hover:bg-gray-100 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -950,12 +966,20 @@
       { code: 'ص1', text: 'صباح الخير والسعادة على الجميع ☀️' },
       { code: 'مس1', text: 'مساء الورد والفل والياسمين 🌙' }
     ];
+    const CHAT_ICONS = ['🦅', '👑', '💎', '🌙', '🌹', '🔥', '💖', '⭐', '🦋', '🎙️'];
     const CHAT_THEMES = [
-      { id: 'default', name: 'الأزرق الكلاسيكي', header: '#18191c', accent: '#0ea5e9', dark: false },
-      { id: 'royal', name: 'البنفسجي الملكي', header: '#2e1065', accent: '#9333ea', dark: false },
-      { id: 'romantic', name: 'الوردي الرومانسي', header: '#831843', accent: '#ec4899', dark: false },
-      { id: 'gold', name: 'الذهبي الفاخر', header: '#1c1917', accent: '#d97706', dark: false },
-      { id: 'night', name: 'الوضع الليلي', header: '#09090b', accent: '#38bdf8', dark: true }
+      { id: 'default', name: 'الأسود الكلاسيكي', header: '#18191c', dark: false },
+      { id: 'sky', name: 'الأزرق السماوي', header: '#0369a1', dark: false },
+      { id: 'royal', name: 'البنفسجي الملكي', header: '#4c1d95', dark: false },
+      { id: 'romantic', name: 'الوردي الرومانسي', header: '#9d174d', dark: false },
+      { id: 'ruby', name: 'الأحمر الياقوتي', header: '#991b1b', dark: false },
+      { id: 'emerald', name: 'الأخضر الزمردي', header: '#065f46', dark: false },
+      { id: 'teal', name: 'الفيروزي الأنيق', header: '#115e59', dark: false },
+      { id: 'gold', name: 'الذهبي الفاخر', header: '#78350f', dark: false },
+      { id: 'sunset', name: 'برتقالي الغروب', header: '#9a3412', dark: false },
+      { id: 'navy', name: 'الكحلي الليلي', header: '#1e3a8a', dark: false },
+      { id: 'coffee', name: 'بني القهوة', header: '#451a03', dark: false },
+      { id: 'night', name: 'الوضع الليلي الكامل', header: '#09090b', dark: true }
     ];
     const OWNER_EMAIL = 'marineosee905@gmail.com';
 
@@ -1596,8 +1620,19 @@
       syncUserToDB().then(fetchOnlineUsers);
       loadRoomHistoryAndSubscribe(room.id);
       updateNotifUI();
+      document.getElementById('emoji-picker').classList.add('hidden');
+      document.getElementById('shortcuts-picker').classList.add('hidden');
       renderChatMessages();
       addNotification('🤖', `مرحباً بك يا ${state.currentUser.name} في ${room.name}!`);
+      if (!window._lastJoinedRoomKey || window._lastJoinedRoomKey !== room.id + '_' + state.currentUser.id) {
+        window._lastJoinedRoomKey = room.id + '_' + state.currentUser.id;
+        const joinTxt = state.currentUser.rankId === 'owner'
+          ? `👑 انضم صاحب الموقع (${state.currentUser.name}) إلى الغرفة!`
+          : state.currentUser.rankId === 'guest'
+            ? `👤 انضم زائر (${state.currentUser.name}) إلى الغرفة`
+            : `💠 انضم العضو (${state.currentUser.name}) إلى الغرفة`;
+        sendRoomPayload('join', joinTxt);
+      }
     }
 
     function backToDirectory() {
@@ -1606,6 +1641,8 @@
       document.getElementById('directory-view').classList.remove('hidden');
       document.getElementById('directory-view').classList.add('flex');
       document.getElementById('room-dropdown-menu').classList.add('hidden');
+      document.getElementById('emoji-picker').classList.add('hidden');
+      document.getElementById('shortcuts-picker').classList.add('hidden');
       if (sb && state.realtimeChannel) sb.removeChannel(state.realtimeChannel);
     }
 
@@ -1684,6 +1721,10 @@
 
       box.innerHTML = msgs.map(m => {
         if (m.user && state.mutedUsers.includes(m.user.name)) return '';
+
+        if (m.type === 'join') {
+          return `<div class="my-1 px-3 py-1 text-center"><span class="inline-block px-3 py-1 rounded-full bg-sky-50 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-[11px] font-extrabold text-sky-700 dark:text-sky-300">${escapeHTML(m.text)}</span></div>`;
+        }
 
         if (m.type === 'topic') {
           return `
@@ -2110,16 +2151,78 @@
       sendRoomPayload('royal_announce', txt);
       playPing(940);
     };
+    window.setChatBrandIcon = function(ic) {
+      document.querySelectorAll('#chat-brand-icon').forEach(el => el.textContent = ic);
+      try { localStorage.setItem('sahar_chat_icon', ic); } catch (e) {}
+      showToast(`تم تغيير أيقونة الشات إلى ${ic}`, 'success');
+    };
+    window.applyChatBgImage = function(dataUrl) {
+      const wrap = document.getElementById('chat-feed-wrapper');
+      const ov = document.getElementById('chat-bg-overlay');
+      if (wrap) wrap.style.backgroundImage = dataUrl ? `url('${dataUrl}')` : '';
+      if (ov) ov.classList.toggle('hidden', !dataUrl);
+      try { if (dataUrl) localStorage.setItem('sahar_chat_bg_img', dataUrl); else localStorage.removeItem('sahar_chat_bg_img'); } catch (e) {}
+    };
+    window.handleChatBgUpload = function(input) {
+      const f = input.files && input.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async (ev) => {
+        const img = await compressImageDataUrl(ev.target.result, 800, 800, 0.72);
+        applyChatBgImage(img);
+        showToast('🖼️ تم تغيير خلفية الشات بنجاح!', 'success');
+      };
+      r.readAsDataURL(f);
+    };
+    window.openYouTubeShareModal = function() {
+      openSideModal('📺 مشاركة فيديو أو أغنية يوتيوب', `
+        <div class="space-y-3">
+          <p class="text-xs text-gray-500">الصق رابط فيديو يوتيوب لإضافته وتشغيله داخل الغرفة:</p>
+          <input id="yt-share-url-input" type="url" dir="ltr" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2.5 rounded-xl border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs" />
+          <button type="button" onclick="submitYouTubeShare()" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-extrabold">📺 تشغيل ومشاركة في الغرفة</button>
+        </div>
+      `);
+    };
+    window.submitYouTubeShare = function() {
+      const url = (document.getElementById('yt-share-url-input')?.value || '').trim();
+      const ytId = extractYouTubeId(url);
+      if (!ytId) { showToast('الرجاء إدخال رابط يوتيوب صحيح', 'warn'); return; }
+      document.getElementById('side-modal').classList.add('hidden');
+      sendRoomPayload('youtube', '🎵 فيديو يوتيوب', { videoId: ytId, url });
+      playPing(660);
+    };
+
     function openThemesModal() {
-      openSideModal('🎨 ثيمات الشات (السمات)', CHAT_THEMES.map(t => `
-        <button type="button" onclick="applyChatTheme('${t.id}')" class="w-full p-3 rounded-xl border border-gray-200 dark:border-slate-700 flex items-center justify-between hover:border-sky-500">
-          <div class="flex items-center gap-2.5">
-            <span class="w-6 h-6 rounded-full border border-white shadow" style="background:${t.header}"></span>
-            <span class="font-extrabold text-xs">${t.name}</span>
+      openSideModal('🎨 سمات وألوان وخلفية الشات', `
+        <div class="space-y-4">
+          <div>
+            <div class="text-xs font-extrabold mb-2">🖼️ خلفية الشات (بدل الخلفية البيضاء)</div>
+            <div class="flex gap-2">
+              <label class="flex-1 cursor-pointer bg-sky-50 border border-dashed border-sky-400 text-sky-700 rounded-xl py-2.5 px-3 text-xs font-bold text-center">
+                📷 اختيار صورة خلفية للشات
+                <input type="file" accept="image/*" class="hidden" onchange="handleChatBgUpload(this)" />
+              </label>
+              <button type="button" onclick="applyChatBgImage(null); showToast('تمت استعادة الخلفية البيضاء')" class="px-3 py-2 bg-gray-100 dark:bg-slate-800 rounded-xl text-xs font-bold">إزالة</button>
+            </div>
           </div>
-          <span class="text-[10px] text-sky-600 font-bold">تفعيل</span>
-        </button>
-      `).join(''));
+          <div>
+            <div class="text-xs font-extrabold mb-2">✨ اختر أيقونة الشات</div>
+            <div class="flex flex-wrap gap-2">
+              ${CHAT_ICONS.map(ic => `<button type="button" onclick="setChatBrandIcon('${ic}')" class="w-9 h-9 rounded-xl border border-gray-200 dark:border-slate-700 text-xl hover:scale-110 transition flex items-center justify-center">${ic}</button>`).join('')}
+            </div>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold mb-2">🎨 اختر لون الشات (${CHAT_THEMES.length} ثيم)</div>
+            <div class="grid grid-cols-2 gap-2">
+              ${CHAT_THEMES.map(t => `
+                <button type="button" onclick="applyChatTheme('${t.id}')" class="p-2.5 rounded-xl border border-gray-200 dark:border-slate-700 flex items-center gap-2 hover:border-sky-500">
+                  <span class="w-5 h-5 rounded-full border border-white shadow shrink-0" style="background:${t.header}"></span>
+                  <span class="font-bold text-xs truncate">${t.name}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `);
     }
 
     async function openWallModal() {
@@ -2710,6 +2813,8 @@
 
       document.getElementById('guest-login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const gBtn = e.target.querySelector('button[type="submit"]');
+        if (gBtn) { gBtn.disabled = true; gBtn.textContent = 'جاري الدخول... ⏳'; }
         const name = document.getElementById('input-guest-name').value.trim();
         if (!name) return;
         if (!String(state.currentUser.id || '').startsWith('g-')) {
@@ -2734,6 +2839,7 @@
         await syncUserToDB(); await fetchOnlineUsers(); updateUserUI();
         document.getElementById('login-modal').classList.add('hidden');
         showDirectoryScreen();
+        if (gBtn) { gBtn.disabled = false; gBtn.textContent = 'دخول الآن'; }
         showToast(`أهلاً بك يا ${name}!`, 'success');
       });
 
@@ -3154,12 +3260,59 @@
         if (radioAudioCtx) { try { radioAudioCtx.close(); } catch (e) {} radioAudioCtx = null; }
       }
 
+      const stationSelect = document.getElementById('radio-station-select');
+      const radioAudio = document.getElementById('radio-stream-audio');
+      const radioYtWrap = document.getElementById('radio-yt-wrap');
+      const radioYtIframe = document.getElementById('radio-yt-iframe');
+
+      function stopAllRadio() {
+        stopAmbientRadio();
+        try { radioAudio.pause(); radioAudio.src = ''; } catch (e) {}
+        radioYtIframe.src = '';
+        radioYtWrap.classList.add('hidden');
+      }
+
+      function startSelectedRadio() {
+        stopAllRadio();
+        const st = stationSelect ? stationSelect.value : 'quran';
+        if (st === 'quran') {
+          radioAudio.src = 'https://backup.qurango.net/radio/tarateel';
+          radioAudio.play().catch(() => {
+            radioAudio.src = 'https://stream.radiojar.com/8s5u5tpdtwzuv';
+            radioAudio.play().catch(() => startAmbientRadio());
+          });
+          showToast('📖 جاري تشغيل إذاعة القرآن الكريم', 'success');
+        } else if (st === 'haifa' || st === 'nancy' || st === 'assala') {
+          const q = st === 'haifa' ? 'هيفاء وهبي اغاني' : st === 'nancy' ? 'نانسي عجرم اغاني' : 'أصالة نصري اغاني';
+          radioYtIframe.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(q)}&autoplay=1`;
+          radioYtWrap.classList.remove('hidden');
+          showToast(`🎵 جاري تشغيل ${q}`, 'success');
+        } else {
+          startAmbientRadio();
+          showToast('🎶 راديو سهر العرب الهادئ شغال', 'success');
+        }
+      }
+
+      if (stationSelect) {
+        stationSelect.addEventListener('change', () => {
+          if (state.radioPlaying) startSelectedRadio();
+        });
+      }
+
       document.getElementById('btn-radio-play').addEventListener('click', () => {
         state.radioPlaying = !state.radioPlaying;
         document.getElementById('btn-radio-play').textContent = state.radioPlaying ? '⏸' : '▶';
-        if (state.radioPlaying) startAmbientRadio(); else stopAmbientRadio();
-        showToast(state.radioPlaying ? '🎵 الراديو شغال الآن' : 'تم إيقاف الراديو');
+        if (state.radioPlaying) startSelectedRadio();
+        else { stopAllRadio(); showToast('تم إيقاف الراديو'); }
       });
+
+      document.getElementById('btn-youtube-modal').addEventListener('click', openYouTubeShareModal);
+      try {
+        const savedIc = localStorage.getItem('sahar_chat_icon');
+        if (savedIc) document.querySelectorAll('#chat-brand-icon').forEach(el => el.textContent = savedIc);
+        const savedBg = localStorage.getItem('sahar_chat_bg_img');
+        if (savedBg) applyChatBgImage(savedBg);
+      } catch (e) {}
 
       document.getElementById('btn-bottom-sound').addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
